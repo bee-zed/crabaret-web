@@ -40,6 +40,7 @@ import { PLAYBACK_ABANDONED } from 'utils/playbackStart';
 import { getSmallerVersion, setSmallerVersion } from 'utils/smallerVersion';
 import { chooseTrack, getNextTrack, getTrackChoices, settleWishes } from 'utils/trackChoice';
 import { bindSkipSegment } from './skipsegment.ts';
+import { getUnplayableSound } from './unplayableSound';
 import * as bitrateTest from 'utils/bitrateTest';
 
 const UNLIMITED_ITEMS = -1;
@@ -643,6 +644,15 @@ function supportsDirectPlay(apiClient, item, mediaSource) {
     return Promise.resolve(false);
 }
 
+/** Our own words for a film whose sound alone cannot be played, or nothing for any other fault. */
+function getSoundErrorText(errorText) {
+    const sound = getUnplayableSound(errorText);
+    if (!sound) return undefined;
+
+    const message = globalize.translate('PlaybackErrorSound', sound.format);
+    return sound.reason ? `${message} ${globalize.translate('PlaybackErrorSoundReason', sound.reason)}` : message;
+}
+
 /**
  * @param {PlaybackManager} instance
  * @param {import('@jellyfin/sdk/lib/generated-client/index.js').PlaybackInfoResponse} result
@@ -654,7 +664,7 @@ function validatePlaybackInfoResult(instance, result) {
         // we need to keep the key in the same format.
         const errMessage = result.ErrorCode === PlaybackErrorCode.NoCompatibleStream ?
             'PlaybackErrorNoCompatibleStream' : `PlaybackError.${result.ErrorCode}`;
-        showPlaybackInfoErrorMessage(instance, errMessage, result.ErrorText);
+        showPlaybackInfoErrorMessage(instance, errMessage, getSoundErrorText(result.ErrorText) || result.ErrorText);
         return false;
     }
 
