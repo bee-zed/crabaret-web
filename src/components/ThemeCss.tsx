@@ -1,0 +1,42 @@
+import React, { type FC, useEffect, useState } from 'react';
+
+import { useUserTheme } from 'hooks/useUserTheme';
+import { getDefaultTheme } from 'scripts/settings/webSettings';
+import themeManager, { onSystemSchemeChange, resolveThemeId } from 'scripts/themeManager';
+
+interface ThemeCssProps {
+    dashboard?: boolean
+}
+
+const getThemeUrl = (id: string) => `themes/${resolveThemeId(id)}/theme.css`;
+
+const DEFAULT_THEME_URL = getThemeUrl(getDefaultTheme().id);
+
+const ThemeCss: FC<ThemeCssProps> = ({
+    dashboard = false
+}) => {
+    const { theme, dashboardTheme } = useUserTheme();
+    const [ themeUrl, setThemeUrl ] = useState(DEFAULT_THEME_URL);
+    // Changes when the device switches between light and dark, so the System theme follows it
+    const [ schemeVersion, setSchemeVersion ] = useState(0);
+
+    useEffect(() => onSystemSchemeChange(() => setSchemeVersion(v => v + 1)), []);
+
+    useEffect(() => {
+        const id = dashboard ? dashboardTheme : theme;
+        if (id) {
+            setThemeUrl(getThemeUrl(id));
+            void themeManager.setTheme(id);
+        }
+    }, [dashboard, dashboardTheme, theme, schemeVersion]);
+
+    return (
+        <link
+            rel='stylesheet'
+            type='text/css'
+            href={themeUrl}
+        />
+    );
+};
+
+export default ThemeCss;

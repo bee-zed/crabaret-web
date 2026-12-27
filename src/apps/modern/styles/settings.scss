@@ -1,0 +1,549 @@
+// Settings: its sidebar, section tabs, the list on narrow windows, and the server's screens (cards, tables, forms)
+// drawn with the app's tokens. Scoped to html.modernShell: the same screens keep their old look in the legacy layouts.
+@use "./mixins" as *;
+
+// ---------------------------------------------------------------- Sidebar
+
+.uiSidebar-content {
+    display: flex;
+    min-height: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    animation: ui-nav-back var(--ui-dur-3) var(--ui-ease-out) both;
+}
+
+// Settings slides in from the right, and the main navigation comes back from the left
+@keyframes ui-nav-in {
+    from {
+        opacity: 0;
+        transform: translateX(18px);
+    }
+}
+
+@keyframes ui-nav-back {
+    from {
+        opacity: 0;
+        transform: translateX(-18px);
+    }
+}
+
+.uiSidebar-back {
+    .uiSidebar-brandName {
+        font-size: 1rem;
+        font-weight: 650;
+        letter-spacing: -0.01em;
+    }
+}
+
+.uiSidebar-backIcon {
+    display: inline-grid;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--ui-tonal);
+    transition: background-color var(--ui-dur-2) var(--ui-ease-out), transform var(--ui-dur-2) var(--ui-ease-out);
+
+    .uiSidebar-back:hover & {
+        background: var(--ui-tonal-hover);
+        transform: translateX(-3px);
+    }
+}
+
+.uiNavGroup-help {
+    display: block;
+    margin-top: 1px;
+    font-size: 0.74rem;
+    font-weight: 450;
+}
+
+.uiSidebar-content-settings {
+    animation-name: ui-nav-in;
+
+    .uiNavGroup-heading {
+        color: var(--ui-text);
+        font-size: 0.86rem;
+        font-weight: 650;
+        white-space: normal;
+    }
+
+    .uiNavGroup-help {
+        color: var(--ui-faint);
+    }
+
+    .uiNavItem {
+        min-height: 40px;
+        scroll-margin-block: 60px;
+    }
+
+    // Long names wrap instead of being cut
+    .uiSidebar:not(.uiSidebar-rail) & .uiNavItem-label {
+        line-height: 1.25;
+        white-space: normal;
+    }
+}
+
+// ---------------------------------------------------------------- Section tabs, in the top bar's second row
+
+.uiTabRow {
+    display: flex;
+    gap: 4px;
+    padding: 0 var(--ui-gutter) 10px;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+.uiTabRow-tab {
+    display: inline-flex;
+    min-height: 38px;
+    flex-shrink: 0;
+    align-items: center;
+    padding: 0 16px;
+    border-radius: var(--ui-radius-pill);
+    color: var(--ui-muted);
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color var(--ui-dur-2) var(--ui-ease-out), color var(--ui-dur-2) var(--ui-ease-out);
+
+    &:hover {
+        background: var(--ui-hover);
+        color: var(--ui-text);
+    }
+
+    @media (max-width: 799px) {
+        min-height: 44px;
+    }
+}
+
+.uiTabRow-tab-selected,
+.uiTabRow-tab-selected:hover {
+    background: var(--ui-tonal-hover);
+    color: var(--ui-text);
+}
+
+// ---------------------------------------------------------------- The list of sections on narrow windows
+
+.uiSettingsList {
+    max-width: 720px;
+    padding: 8px var(--ui-gutter) 96px !important;
+}
+
+.uiSettingsList-group {
+    margin-top: 20px;
+
+    h2 {
+        margin: 0;
+        font-size: 1.15rem;
+        font-weight: 700;
+        letter-spacing: -0.015em;
+    }
+
+    p {
+        margin: 2px 0 10px;
+        color: var(--ui-muted);
+        font-size: 0.88rem;
+    }
+
+    ul {
+        overflow: hidden;
+        margin: 0;
+        padding: 0;
+        border-radius: var(--ui-radius-panel);
+        background: var(--ui-surface);
+        list-style: none;
+    }
+
+    li + li {
+        border-top: 1px solid var(--ui-line);
+    }
+
+    a {
+        display: flex;
+        min-height: 52px;
+        align-items: center;
+        gap: 14px;
+        padding: 0 14px;
+        color: var(--ui-text);
+        text-decoration: none;
+        transition: background-color var(--ui-dur-2) var(--ui-ease-out);
+
+        &:hover {
+            background: var(--ui-hover);
+        }
+
+        &:active {
+            background: var(--ui-pressed);
+        }
+
+        &:focus-visible {
+            outline-offset: -2px;
+        }
+
+        > span {
+            flex-grow: 1;
+        }
+
+        > svg {
+            color: var(--ui-muted);
+        }
+    }
+}
+
+// ---------------------------------------------------------------- Page frame
+
+html.modernShell {
+    // Server screens flow with the page, like the rest of the app, instead of being a fixed box of their own
+    .type-interior.mainAnimatedPage {
+        position: static;
+        contain: none !important;
+    }
+
+    .type-interior .content-primary {
+        padding: 24px var(--ui-gutter) 32px;
+    }
+
+    .userPreferencesPage .settingsContainer,
+    .userPreferencesPage > .padded-bottom-page {
+        padding-top: 24px;
+    }
+
+    // Personal and server forms share one left edge and one measure
+    .userPreferencesPage form,
+    .type-interior form {
+        max-width: 54em;
+        margin: 0 !important;
+    }
+
+    // The metadata manager's tree sits beside the sidebar
+    .editPageSidebar {
+        @media (min-width: 50em) {
+            top: var(--ui-topbar-total, var(--ui-topbar-height));
+            left: var(--ui-shell-left);
+            width: 280px;
+            padding: 12px 8px;
+            border-right-color: var(--ui-line) !important;
+        }
+    }
+
+    .metadataEditorPage {
+        .editPageInnerContent {
+            @media (min-width: 50em) {
+                float: none !important;
+                width: auto;
+                margin-left: 296px;
+                padding-right: var(--ui-gutter);
+            }
+        }
+
+        .jstree-wholerow-hovered {
+            border-radius: 8px !important;
+            background: var(--ui-hover) !important;
+        }
+
+        .jstree-default .jstree-wholerow-clicked {
+            border-radius: 8px;
+            background: var(--ui-selected) !important;
+        }
+
+        .jstree-default .jstree-hovered {
+            color: var(--ui-text) !important;
+        }
+    }
+}
+
+// ---------------------------------------------------------------- Shared pieces of the settings screens
+
+html.ui-settings {
+    .MuiTypography-h1,
+    .MuiTypography-h2,
+    .MuiTypography-h3 {
+        color: var(--ui-text);
+        font-weight: 700;
+        letter-spacing: -0.02em;
+    }
+
+    .MuiTypography-h1 {
+        font-size: 1.7rem;
+    }
+
+    .MuiTypography-h2 {
+        font-size: 1.3rem;
+    }
+
+    .MuiFormHelperText-root {
+        color: var(--ui-muted);
+        font-size: 0.88rem;
+    }
+
+    // One strong button; the rest are quiet
+    .MuiButton-containedPrimary {
+        background: var(--ui-primary);
+        color: var(--ui-on-primary);
+
+        &:hover {
+            background: var(--ui-primary-hover);
+        }
+
+        &.Mui-disabled {
+            background: var(--ui-tonal);
+            color: var(--ui-muted);
+        }
+    }
+
+    .MuiButton-outlinedPrimary {
+        border-color: transparent;
+        background: var(--ui-tonal);
+        color: var(--ui-text);
+
+        &:hover {
+            border-color: transparent;
+            background: var(--ui-tonal-hover);
+        }
+    }
+
+    // Dangerous actions are quiet on the screen; the dialog that confirms them has the strong red button
+    .content-primary .MuiButton-containedError {
+        background: transparent;
+        color: var(--ui-negative);
+
+        &:hover {
+            background: color-mix(in srgb, var(--ui-negative) 14%, transparent);
+        }
+    }
+
+    .MuiChip-colorInfo {
+        background: var(--ui-tonal);
+        color: var(--ui-text);
+    }
+
+    .MuiChip-filledPrimary {
+        background: var(--ui-primary);
+        color: var(--ui-on-primary);
+
+        &:hover {
+            background: var(--ui-primary-hover);
+        }
+    }
+
+    // The placeholder picture is a white shape, so it needs a darker field in both themes
+    .userPasswordPage #image {
+        background-color: #4b515c;
+    }
+
+    // Save is as wide as it needs to be, at the start of the line
+    form .MuiButton-root[type="submit"] {
+        min-width: 160px;
+        align-self: flex-start;
+    }
+
+    form .button-submit.block,
+    .userPasswordPage form .button-cancel.block {
+        width: auto;
+        min-width: 160px;
+    }
+
+    .userPasswordPage .readOnlyContent {
+        margin: 0 0 1.8em !important;
+        padding: 0 !important;
+    }
+
+    // Room between the parts of the profile page
+    .userPasswordPage form.userProfileDetails,
+    .userPasswordPage form.passwordSection {
+        margin-bottom: 2.5em !important;
+    }
+
+    .userProfileDetails h2,
+    .userProfileHeading {
+        margin: 0 0 1em;
+    }
+
+    .MuiButton-textPrimary {
+        color: var(--ui-accent-ink);
+    }
+
+    // Surfaces
+    .content-primary .MuiPaper-root:not(.MuiAlert-root),
+    .content-primary .MuiList-root {
+        border-radius: var(--ui-radius-panel);
+        background: var(--ui-surface);
+        box-shadow: none;
+    }
+
+    .content-primary .MuiList-root {
+        overflow: hidden;
+    }
+
+    .content-primary .MuiPaper-root .MuiList-root,
+    .content-primary .MuiPaper-root .MuiPaper-root {
+        background: transparent;
+    }
+
+    // Placeholder pictures are quiet fields, not loud colours that seem to mean something
+    .content-primary .defaultCardBackground {
+        background-color: var(--ui-raised) !important;
+        color: var(--ui-muted);
+    }
+
+    // Tabs inside a screen look like the section tabs
+    .MuiTabs-indicator {
+        display: none;
+    }
+
+    .MuiTab-root {
+        min-height: 38px;
+        padding: 0 16px;
+        border-radius: var(--ui-radius-pill);
+        color: var(--ui-muted);
+        transition: background-color var(--ui-dur-2) var(--ui-ease-out), color var(--ui-dur-2) var(--ui-ease-out);
+
+        &:hover {
+            background: var(--ui-hover);
+            color: var(--ui-text);
+        }
+
+        &.Mui-selected {
+            background: var(--ui-tonal-hover);
+            color: var(--ui-text);
+        }
+    }
+
+    .uiSettingsTabs .MuiTabs-root {
+        padding: 0 var(--ui-gutter) 10px;
+    }
+
+    .uiSettingsTabs .MuiTabs-flexContainer {
+        justify-content: flex-start;
+    }
+
+    // Tables
+    .content-primary .MuiTable-root,
+    .content-primary .MuiTableRow-root,
+    .content-primary .MuiPaper-root > .MuiBox-root {
+        background-color: transparent;
+        box-shadow: none;
+    }
+
+    .content-primary .MuiTableCell-root {
+        border-color: var(--ui-line);
+        font-size: 0.92rem;
+    }
+
+    .content-primary .MuiTableCell-body {
+        background-color: var(--ui-surface);
+        color: var(--ui-text);
+    }
+
+    .content-primary .MuiTableCell-head {
+        background-color: var(--ui-surface);
+        box-shadow: none;
+        color: var(--ui-muted);
+        font-size: 0.84rem;
+        font-weight: 600;
+    }
+
+    .content-primary .MuiTableBody-root .MuiTableRow-root:hover > .MuiTableCell-root {
+        background-color: color-mix(in srgb, var(--ui-text) 6%, var(--ui-surface));
+    }
+
+    // -------------------------------------------- Overview
+
+    // Stopping the server is kept apart from the everyday scan
+    @media (min-width: 600px) {
+        .serverActions-restart {
+            margin-left: auto !important;
+        }
+    }
+
+    .activityAvatar {
+        width: 36px;
+        height: 36px;
+
+        .MuiSvgIcon-root {
+            font-size: 1.15rem;
+        }
+    }
+
+    .activityAvatar-information {
+        background-color: var(--ui-tonal);
+
+        .MuiSvgIcon-root {
+            color: var(--ui-muted) !important;
+        }
+    }
+
+    .content-primary .MuiAvatar-root:not(.activityAvatar) {
+        background-color: var(--ui-tonal);
+        color: var(--ui-muted);
+
+        .MuiSvgIcon-root {
+            color: inherit !important;
+        }
+    }
+
+    // -------------------------------------------- Devices
+
+    .content-primary .deviceCard-playing .deviceCard-media {
+        background-color: #24282d !important;
+        color: #fff;
+    }
+
+    .deviceCard:not(.deviceCard-playing) .deviceCard-media {
+        height: auto;
+        min-height: 108px;
+        background-color: transparent !important;
+        color: var(--ui-text);
+    }
+
+    .deviceCard-icon {
+        box-sizing: content-box;
+        padding: 8px;
+        border-radius: 12px;
+        background: #24282d;
+    }
+
+    // -------------------------------------------- Users: round pictures
+
+    .localUsers {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(200px, 44vw), 1fr));
+
+        &::before,
+        &::after {
+            display: none;
+        }
+
+        .card {
+            width: 100% !important;
+        }
+
+        .cardBox {
+            overflow: hidden;
+            border-radius: var(--ui-radius-panel);
+        }
+
+        .cardScalable {
+            margin: 18px 18px 4px;
+        }
+
+        .cardPadder {
+            background: transparent;
+        }
+
+        .cardContent,
+        .cardImage {
+            overflow: hidden;
+            border-radius: 50% !important;
+        }
+
+        .cardFooter {
+            background: transparent;
+        }
+    }
+}

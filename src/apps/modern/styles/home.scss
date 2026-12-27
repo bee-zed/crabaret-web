@@ -1,0 +1,245 @@
+@use "./mixins" as *;
+
+.uiHome {
+    padding-bottom: calc(env(safe-area-inset-bottom) + 120px);
+}
+
+// ---------------------------------------------------------------- Spotlight
+
+.uiSpotlight {
+    position: relative;
+    height: clamp(460px, 76vh, 820px);
+    // Run the artwork up under the floating top bar and left under the frosted sidebar
+    width: calc(100% + var(--ui-shell-left));
+    margin-top: calc(-1 * var(--ui-topbar-total, var(--ui-topbar-height)));
+    margin-left: calc(-1 * var(--ui-shell-left));
+    overflow: hidden;
+    isolation: isolate;
+
+    @media (max-width: 799px) {
+        height: clamp(460px, 74vh, 640px);
+    }
+}
+
+.uiSpotlight-stage {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: #07080a;
+}
+
+.uiSpotlight-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity var(--ui-dur-hero) var(--ui-ease-in-out), visibility 0s linear var(--ui-dur-hero);
+    visibility: hidden;
+}
+
+.uiSpotlight-slide-active {
+    opacity: 1;
+    transition: opacity var(--ui-dur-hero) var(--ui-ease-in-out);
+    visibility: visible;
+
+    .uiSpotlight-art img {
+        animation: ui-push-in 16s linear both;
+    }
+}
+
+.uiSpotlight-paused .uiSpotlight-art img {
+    animation-play-state: paused !important;
+}
+
+.uiSpotlight-art {
+    position: absolute;
+    inset: 0;
+    background: transparent;
+
+    img {
+        object-position: center 22%;
+        transform-origin: 62% 40%;
+    }
+}
+
+@keyframes ui-push-in {
+    from {
+        transform: scale(1.02);
+    }
+
+    to {
+        transform: scale(1.12);
+    }
+}
+
+.uiSpotlight-content {
+    position: absolute;
+    bottom: clamp(72px, 17%, 150px);
+    left: calc(var(--ui-shell-left) + var(--ui-gutter));
+    display: flex;
+    max-width: min(640px, 56%);
+    flex-direction: column;
+    gap: 14px;
+
+    @media (max-width: 799px) {
+        right: var(--ui-gutter);
+        bottom: 56px;
+        max-width: none;
+        gap: 10px;
+    }
+}
+
+.uiSpotlight-title {
+    margin: 0 0 4px;
+}
+
+.uiSpotlight-titleLink {
+    display: inline-block;
+    border-radius: 8px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.uiSpotlight-overview {
+    display: -webkit-box;
+    max-width: 56ch;
+    margin: 0;
+    overflow: hidden;
+    color: var(--ui-muted);
+    font-size: 1.02rem;
+    line-height: 1.55;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+
+    @media (max-width: 799px) {
+        -webkit-line-clamp: 2;
+        font-size: 0.95rem;
+    }
+}
+
+.uiSpotlight .uiHero-actions {
+    margin-top: 8px;
+}
+
+// Slide picker: short bars that fill while their slide is showing
+.uiSpotlight-pager {
+    position: absolute;
+    right: var(--ui-gutter);
+    bottom: clamp(72px, 17%, 150px);
+    display: flex;
+    gap: 6px;
+
+    @media (max-width: 799px) {
+        right: auto;
+        bottom: 20px;
+        left: var(--ui-gutter);
+    }
+}
+
+.uiSpotlight-dot {
+    position: relative;
+    width: 28px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+
+    &::before {
+        position: absolute;
+        top: 10px;
+        right: 0;
+        left: 0;
+        height: 4px;
+        border-radius: 4px;
+        background: rgba(255, 255, 255, 0.34);
+        content: "";
+        transition: background-color var(--ui-dur-2) var(--ui-ease-out);
+    }
+
+    &:hover::before {
+        background: rgba(255, 255, 255, 0.6);
+    }
+
+    &[aria-selected="true"] {
+        width: 44px;
+    }
+}
+
+.uiSpotlight-dotFill {
+    position: absolute;
+    top: 10px;
+    left: 0;
+    height: 4px;
+    width: 0;
+    border-radius: 4px;
+    background: #fff;
+
+    [aria-selected="true"] > & {
+        animation: ui-fill linear forwards;
+    }
+
+    .uiSpotlight-paused [aria-selected="true"] > & {
+        animation-play-state: paused;
+    }
+}
+
+@keyframes ui-fill {
+    to {
+        width: 100%;
+    }
+}
+
+.uiSpotlight-skeleton .uiSpotlight-art {
+    border-radius: 0;
+}
+
+// ---------------------------------------------------------------- Rows below
+
+.uiHome-rows {
+    position: relative;
+    padding-top: 8px;
+}
+
+// The first row tucks up into the bottom of the spotlight
+.uiHome-rows-overlap {
+    margin-top: -56px;
+
+    @media (max-width: 799px) {
+        margin-top: 0;
+    }
+
+    .uiRow:first-child {
+        margin-top: 0;
+    }
+}
+
+.uiLegacySection {
+    margin-top: 36px;
+}
+
+// Light theme: the artwork ends in a short fade into the white page, the text stays above it on the dark part,
+// and the rows start below the artwork instead of over it
+[data-theme="light"] {
+    .uiSpotlight {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .uiSpotlight-content {
+        left: var(--ui-gutter);
+        bottom: clamp(84px, 20%, 170px);
+    }
+
+    .uiSpotlight-pager {
+        bottom: clamp(84px, 20%, 170px);
+
+        // On phones the slide picker is below the buttons, not beside them
+        @media (max-width: 799px) {
+            bottom: calc(clamp(84px, 20%, 170px) - 30px);
+        }
+    }
+
+    .uiHome-rows-overlap {
+        margin-top: 0;
+    }
+}

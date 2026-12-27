@@ -1,0 +1,679 @@
+@use "./mixins" as *;
+
+// Widths where the navigation changes form (house rule R3). Kept in step with useSidebarMode.ts.
+$sidebar-full-min: 1280px;
+$sidebar-rail-min: 1024px;
+
+html.modernShell {
+    /* stylelint-disable-next-line length-zero-no-unit -- used inside calc(), where a bare 0 is invalid */
+    --ui-shell-left: 0px;
+
+    @media (min-width: $sidebar-rail-min) {
+        --ui-shell-left: var(--ui-sidebar-rail);
+    }
+
+    @media (min-width: $sidebar-full-min) {
+        &:not(.ui-sidebar-folded) {
+            --ui-shell-left: var(--ui-sidebar-full);
+        }
+    }
+
+    &.ui-noChrome {
+        /* stylelint-disable-next-line length-zero-no-unit -- used inside calc(), where a bare 0 is invalid */
+        --ui-shell-left: 0px;
+    }
+
+    background-color: var(--ui-ground);
+
+    // One face for the app. CJK languages keep the Noto order that picks the right glyph variants.
+    &:not([lang|="ja"], [lang|="ko"], [lang|="zh"]) {
+        font-family: var(--ui-font);
+    }
+
+    body {
+        background-color: var(--ui-ground);
+        color: var(--ui-text);
+        font-feature-settings: "cv11", "ss01";
+    }
+
+    // Visible keyboard focus everywhere, never on mouse clicks
+    :focus-visible {
+        outline: 2px solid var(--ui-accent);
+        outline-offset: 2px;
+    }
+
+    // Fields show the focus with their own border. The outline stays for high-contrast modes, which draw it in spite of this.
+    .MuiInputBase-input:focus-visible,
+    .emby-input:focus-visible,
+    .emby-textarea:focus-visible,
+    .emby-select-withcolor:focus-visible {
+        outline-color: transparent;
+    }
+
+    ::selection {
+        background: rgba(0, 164, 220, 0.35);
+    }
+
+    // Scrollbars: thin, and only as strong as they need to be
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(127, 127, 127, 0.45) transparent;
+    }
+
+    // The legacy header is replaced by the top bar
+    .skinHeader:not(.osdHeader) {
+        display: none !important;
+    }
+
+    // Content starts under the top bar; hero pages pull their artwork up beneath it
+    .uiTopBar-offset {
+        height: var(--ui-topbar-total, var(--ui-topbar-height));
+        flex-shrink: 0;
+    }
+
+    // Pages still drawn by the legacy view sit beside the sidebar
+    .uiShell-main {
+        position: relative;
+        margin-left: var(--ui-shell-left);
+        width: calc(100% - var(--ui-shell-left));
+        transition: margin-left var(--ui-dur-3) var(--ui-ease-out), width var(--ui-dur-3) var(--ui-ease-out);
+    }
+
+    // Screens without the shell fill the window. The player's page is placed inside this frame, and only takes taps where it reaches.
+    &.ui-noChrome .uiShell-main {
+        min-height: 100vh;
+        min-height: 100dvh;
+    }
+
+    // The now-playing bar sits beside the sidebar, in glass
+    .nowPlayingBar {
+        left: var(--ui-shell-left);
+        transition: left var(--ui-dur-3) var(--ui-ease-out), transform var(--ui-dur-3) var(--ui-ease-out);
+
+        @include glass(strong);
+
+        box-shadow: inset 0 1px 0 0 var(--ui-glass-rim), 0 -10px 30px -10px rgba(0, 0, 0, 0.35);
+        color: var(--ui-text);
+    }
+
+    @include reduced-motion {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 1ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 1ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}
+
+// ---------------------------------------------------------------- Sidebar
+
+.uiSidebar {
+    display: flex;
+    flex-direction: column;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+}
+
+.uiSidebar-docked {
+    position: fixed;
+    z-index: 1100;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: var(--ui-shell-left);
+    overflow: hidden;
+    transition: width var(--ui-dur-3) var(--ui-ease-out);
+
+    @include glass;
+
+    box-shadow: inset -1px 0 0 0 var(--ui-glass-line);
+
+    .ui-noChrome & {
+        display: none;
+    }
+}
+
+.uiSidebar-drawer {
+    width: min(300px, 86vw);
+    border-radius: 0 var(--ui-radius-sheet) var(--ui-radius-sheet) 0;
+    background-image: none !important;
+
+    @include glass(strong);
+
+    box-shadow: var(--ui-shadow-float), inset -1px 0 0 0 var(--ui-glass-line);
+}
+
+.uiScrim {
+    background: var(--ui-scrim) !important;
+
+    @supports (backdrop-filter: blur(1px)) {
+        backdrop-filter: blur(4px);
+    }
+}
+
+.uiSidebar-brand {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 12px;
+    height: var(--ui-topbar-height);
+    padding: 0 22px;
+    color: var(--ui-text);
+    text-decoration: none;
+
+    &:focus-visible {
+        outline-offset: -4px;
+    }
+}
+
+.uiSidebar-brandMark {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    transition: transform var(--ui-dur-3) var(--ui-ease-spring);
+
+    .uiSidebar-brand:hover & {
+        transform: rotate(-8deg) scale(1.06);
+    }
+}
+
+.uiSidebar-brandName {
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+}
+
+.uiSidebar-scroll {
+    flex-grow: 1;
+    padding: 8px 12px calc(env(safe-area-inset-bottom) + 96px);
+    overflow: hidden auto;
+    scrollbar-color: transparent transparent;
+
+    // The scrollbar shows only on hover or scroll (house rule R7)
+    &:hover,
+    &:focus-within {
+        scrollbar-color: rgba(127, 127, 127, 0.45) transparent;
+    }
+}
+
+.uiNavGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    & + & {
+        margin-top: 18px;
+    }
+}
+
+.uiNavGroup-heading {
+    margin: 0 0 6px;
+    padding: 0 12px;
+    color: var(--ui-faint);
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+// Groups are indented with a guide line (house rule R7)
+.uiNavGroup-nested .uiNavGroup-items {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-left: 21px;
+    padding-left: 8px;
+    border-left: 1px solid var(--ui-line);
+}
+
+.uiNavItem {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 12px;
+    color: var(--ui-muted);
+    font-size: 0.95rem;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+        background-color var(--ui-dur-2) var(--ui-ease-out),
+        color var(--ui-dur-2) var(--ui-ease-out),
+        transform var(--ui-dur-1) var(--ui-ease-out);
+
+    &:hover {
+        background: var(--ui-hover);
+        color: var(--ui-text);
+    }
+
+    &:active {
+        transform: scale(0.98);
+    }
+
+    &:focus-visible {
+        outline-offset: -2px;
+    }
+}
+
+// The current screen: one filled rounded rectangle round icon and words (house rules R47, R9)
+.uiNavItem-selected,
+.uiNavItem-selected:hover {
+    background: var(--ui-primary);
+    color: var(--ui-on-primary);
+    font-weight: 650;
+}
+
+.uiNavItem-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    width: 20px;
+    justify-content: center;
+}
+
+.uiNavItem-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+// The rail: icons with short labels under them (house rule R46)
+.uiSidebar-rail {
+    .uiSidebar-brand {
+        justify-content: center;
+        padding: 0;
+    }
+
+    .uiSidebar-brandName,
+    .uiNavGroup-heading {
+        display: none;
+    }
+
+    .uiSidebar-scroll {
+        padding-inline: 8px;
+    }
+
+    .uiNavGroup-nested .uiNavGroup-items {
+        margin-left: 0;
+        padding-left: 0;
+        border-left: 0;
+    }
+
+    .uiNavGroup + .uiNavGroup {
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid var(--ui-line);
+    }
+
+    .uiNavItem {
+        flex-direction: column;
+        justify-content: center;
+        gap: 4px;
+        min-height: 56px;
+        padding: 6px 4px;
+        font-size: 0.68rem;
+        text-align: center;
+    }
+
+    .uiNavItem-label {
+        max-width: 100%;
+    }
+}
+
+// ---------------------------------------------------------------- Top bar
+
+.uiTopBar {
+    position: fixed;
+    z-index: 1090;
+    top: 0;
+    right: 0;
+    left: var(--ui-shell-left);
+    transition:
+        left var(--ui-dur-3) var(--ui-ease-out),
+        background-color var(--ui-dur-3) var(--ui-ease-out),
+        box-shadow var(--ui-dur-3) var(--ui-ease-out);
+
+    .ui-noChrome & {
+        display: none;
+    }
+}
+
+.uiTopBar-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: var(--ui-topbar-height);
+    padding: 0 calc(var(--ui-gutter) - 12px);
+    padding-top: env(safe-area-inset-top);
+}
+
+// Glass once the page moves under it; floating over artwork at the top of a hero page
+.uiTopBar-glass {
+    @include glass;
+
+    box-shadow: inset 0 -1px 0 0 var(--ui-glass-line);
+}
+
+.uiTopBar-overArt {
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0) 100%);
+    color: #fff;
+
+    --ui-text: #fff;
+    --ui-muted: rgba(255, 255, 255, 0.85);
+    --ui-faint: rgba(255, 255, 255, 0.75);
+    --ui-hover: rgba(255, 255, 255, 0.12);
+    --ui-glass: rgba(20, 22, 26, 0.35);
+    --ui-glass-line: rgba(255, 255, 255, 0.18);
+    --ui-control-line: rgba(255, 255, 255, 0.5);
+}
+
+.uiTopBar-spacer {
+    flex: 1 1 auto;
+}
+
+.uiTopBar-iconButton.MuiIconButton-root {
+    width: 44px;
+    height: 44px;
+    color: var(--ui-text);
+
+    &:hover {
+        background: var(--ui-hover);
+    }
+}
+
+.uiTopBar-account.MuiIconButton-root {
+    padding: 4px;
+}
+
+.uiTopBar-actions {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 2px;
+
+    // The legacy SyncPlay and cast buttons
+    .MuiIconButton-root {
+        color: var(--ui-text);
+    }
+}
+
+// ---------------------------------------------------------------- Breadcrumbs
+
+.uiCrumbs {
+    min-width: 0;
+    margin-left: 4px;
+
+    ol {
+        display: flex;
+        align-items: center;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    li {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        color: var(--ui-muted);
+        font-size: 0.95rem;
+        font-weight: 500;
+        white-space: nowrap;
+
+        > a,
+        > span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        > a {
+            padding: 6px 8px;
+            border-radius: 8px;
+            color: inherit;
+            text-decoration: none;
+            transition: background-color var(--ui-dur-2) var(--ui-ease-out), color var(--ui-dur-2) var(--ui-ease-out);
+
+            &:hover {
+                background: var(--ui-hover);
+                color: var(--ui-text);
+            }
+        }
+
+        > span {
+            padding: 6px 8px;
+        }
+    }
+
+    .uiCrumbs-current {
+        color: var(--ui-text);
+        font-size: 1.05rem;
+        font-weight: 650;
+        letter-spacing: -0.01em;
+    }
+
+    .uiCrumbs-sep {
+        flex-shrink: 0;
+        color: var(--ui-faint);
+    }
+
+    // Narrow windows: only the current screen
+    @media (max-width: 599px) {
+        li:not(.uiCrumbs-current) {
+            display: none;
+        }
+    }
+}
+
+// ---------------------------------------------------------------- Search box
+
+.uiSearchBox {
+    position: relative;
+    display: flex;
+    width: clamp(220px, 28vw, 420px);
+    height: 42px;
+    align-items: center;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-tonal);
+    box-shadow: inset 0 0 0 1px var(--ui-control-line);
+    color: var(--ui-text);
+    transition: background-color var(--ui-dur-2) var(--ui-ease-out), box-shadow var(--ui-dur-2) var(--ui-ease-out), width var(--ui-dur-3) var(--ui-ease-out);
+
+    &:hover {
+        background: var(--ui-tonal-hover);
+    }
+
+    &:focus-within {
+        width: clamp(260px, 34vw, 520px);
+        background: var(--ui-surface);
+        box-shadow: inset 0 0 0 2px var(--ui-accent), var(--ui-shadow-lift);
+        color: var(--ui-text);
+    }
+
+    @media (max-width: 799px) {
+        width: 100%;
+
+        &:focus-within {
+            width: 100%;
+        }
+    }
+}
+
+// Typing over artwork still happens on a solid field
+.uiTopBar-overArt .uiSearchBox:focus-within {
+    --ui-text: #f4f5f7;
+
+    background: rgba(18, 20, 23, 0.92);
+}
+
+.uiSearchBox-icon {
+    position: absolute;
+    left: 14px;
+    color: var(--ui-muted);
+    pointer-events: none;
+}
+
+.uiSearchBox-input {
+    width: 100%;
+    height: 100%;
+    padding: 0 40px 0 44px;
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.95rem;
+    outline: none;
+
+    &::placeholder {
+        color: var(--ui-muted);
+        opacity: 1;
+    }
+
+    &::-webkit-search-cancel-button {
+        display: none;
+    }
+}
+
+.uiSearchBox:has(.uiSearchBox-input:focus-visible) {
+    outline: none;
+}
+
+.uiSearchBox-clear.MuiIconButton-root {
+    position: absolute;
+    right: 6px;
+    color: var(--ui-muted);
+}
+
+.uiSearchBox-hint {
+    position: absolute;
+    right: 12px;
+    display: inline-grid;
+    width: 22px;
+    height: 22px;
+    place-items: center;
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 1px var(--ui-control-line);
+    color: var(--ui-muted);
+    font-family: var(--ui-font);
+    font-size: 0.75rem;
+    pointer-events: none;
+
+    .uiSearchBox:focus-within & {
+        opacity: 0;
+    }
+}
+
+// ---------------------------------------------------------------- Account menu
+
+.uiAvatar {
+    display: inline-grid;
+    flex-shrink: 0;
+    overflow: hidden;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--ui-tonal);
+    box-shadow: inset 0 0 0 1px var(--ui-control-line);
+    color: var(--ui-text);
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+}
+
+.uiAccountMenu {
+    min-width: 280px;
+}
+
+.uiAccountMenu-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px 12px;
+}
+
+.uiAccountMenu-name {
+    color: var(--ui-text);
+    font-size: 1rem;
+    font-weight: 650;
+}
+
+.uiAccountMenu-role {
+    color: var(--ui-muted);
+    font-size: 0.82rem;
+}
+
+.uiAppearance {
+    padding: 10px 12px 12px;
+}
+
+.uiAppearance-label {
+    margin-bottom: 8px;
+    color: var(--ui-muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+// A pale track with the chosen option as a filled pill (house rule R43)
+.uiSegmented {
+    display: flex;
+    padding: 3px;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-tonal);
+    gap: 2px;
+}
+
+.uiSegmented-option {
+    flex: 1 1 0;
+    min-height: 34px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: transparent;
+    color: var(--ui-muted);
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: background-color var(--ui-dur-2) var(--ui-ease-out), color var(--ui-dur-2) var(--ui-ease-out);
+
+    &:hover {
+        color: var(--ui-text);
+    }
+
+    &[aria-checked="true"],
+    &[aria-selected="true"] {
+        background: var(--ui-primary);
+        color: var(--ui-on-primary);
+    }
+}
+
+// ---------------------------------------------------------------- Page transitions
+
+.uiRouteEnter {
+    // Not kept after it ends: a lasting transform would trap full-screen tables inside the page
+    animation: ui-route-in var(--ui-dur-4) var(--ui-ease-out) backwards;
+}
+
+@keyframes ui-route-in {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 10px, 0);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+// Phones and touch screens have no "/" key to press
+@media (max-width: 799px), (hover: none) {
+    .uiSearchBox-hint {
+        display: none;
+    }
+}

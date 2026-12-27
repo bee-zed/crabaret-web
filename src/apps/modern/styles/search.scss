@@ -1,0 +1,84 @@
+@use "./mixins" as mixins;
+
+.uiSearch-title {
+    padding: 0 var(--ui-gutter);
+    overflow-wrap: anywhere;
+}
+
+.uiSearch .uiRow:first-of-type {
+    margin-top: 20px;
+}
+
+// Rows arrive one after another
+@for $i from 1 through 8 {
+    .uiSearch .uiRow:nth-of-type(#{$i}) {
+        --ui-rise-index: #{$i - 1};
+    }
+}
+
+.uiSearch-single,
+.uiSearch-suggestions {
+    margin-top: 24px;
+    padding: 0 var(--ui-gutter);
+
+    .uiRow-title {
+        margin: 0 0 16px;
+    }
+}
+
+.uiSearch-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    max-width: 960px;
+}
+
+.uiSearch-chip {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    padding: 0 18px;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-tonal);
+    color: var(--ui-text);
+    font-size: 0.95rem;
+    font-weight: 550;
+    text-decoration: none;
+    transition: background-color var(--ui-dur-2) var(--ui-ease-out), transform var(--ui-dur-1) var(--ui-ease-out);
+
+    &:hover {
+        background: var(--ui-tonal-hover);
+    }
+
+    &:active {
+        transform: scale(0.96);
+    }
+
+    &:focus-visible {
+        @include mixins.focus-ring;
+    }
+
+    &.uiSkeleton {
+        width: 120px;
+    }
+}
+
+.uiSearch-empty {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    padding: 72px var(--ui-gutter);
+    color: var(--ui-muted);
+    font-size: 1.05rem;
+    text-align: center;
+
+    p {
+        max-width: 46ch;
+        margin: 0;
+    }
+}
+
+.uiSearch-emptyIcon {
+    color: var(--ui-faint);
+    font-size: 3.5rem !important;
+}

@@ -1,0 +1,79 @@
+.uiSelectionBar {
+    position: fixed;
+    bottom: calc(env(safe-area-inset-bottom) + 16px);
+    left: 50%;
+    z-index: 1200;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    max-width: calc(100vw - 16px);
+    padding: 8px;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-surface, #222);
+    box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.55), inset 0 0 0 1px var(--ui-line);
+    transform: translateX(-50%);
+}
+
+.uiSelectionBar-count {
+    padding: 0 8px;
+    color: var(--ui-text);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.uiSelectionBar .uiActionButton[aria-disabled="true"] {
+    cursor: default;
+    opacity: 0.4;
+}
+
+// The note about what was marked keeps clear of the bar
+.ui-selecting .MuiSnackbar-root {
+    bottom: calc(env(safe-area-inset-bottom) + 92px);
+}
+
+// A large enough target around a small box
+.uiSelectBox {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    z-index: 2;
+    display: grid;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    cursor: pointer;
+    opacity: 0;
+
+    input {
+        width: 22px;
+        height: 22px;
+        margin: 0;
+        accent-color: var(--ui-primary, #00a4dc);
+        cursor: pointer;
+    }
+
+    // In a list row the box takes its own place
+    .listItem > & {
+        position: static;
+        flex-shrink: 0;
+    }
+
+    &:focus-within,
+    .ui-selecting & {
+        opacity: 1;
+    }
+
+    .card:hover &,
+    .listItem:hover &,
+    .uiEpisode:hover & {
+        opacity: 1;
+    }
+}
+
+// Without a pointer there is nothing to hover: the box shows once selecting
+@media (hover: none) {
+    html:not(.ui-selecting) .uiSelectBox:not(:focus-within) {
+        pointer-events: none;
+        opacity: 0;
+    }
+}

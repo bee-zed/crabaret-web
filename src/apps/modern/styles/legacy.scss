@@ -1,0 +1,789 @@
+// Legacy pages shown inside the modern shell, restyled with the same tokens so they sit with the rebuilt screens
+// until each is rebuilt. Everything is scoped to html.modernShell: the legacy layouts are untouched.
+@use "./mixins" as *;
+
+html.modernShell {
+    --jf-card-borderRadius: var(--ui-radius-media);
+
+    // Page frame -------------------------------------------------------------------------------------------------
+    .mainAnimatedPage {
+        color: var(--ui-text);
+    }
+
+    .padded-left {
+        padding-left: var(--ui-gutter);
+    }
+
+    .padded-right {
+        padding-right: var(--ui-gutter);
+    }
+
+    .sectionTitle {
+        color: var(--ui-text);
+        font-weight: 700;
+        letter-spacing: -0.015em;
+    }
+
+    h1.sectionTitle,
+    .pageTitle {
+        font-weight: 750;
+        letter-spacing: -0.025em;
+    }
+
+    .sectionTitle-cards {
+        margin-bottom: 0.4em;
+        font-size: 1.25rem;
+    }
+
+    .fieldDescription,
+    .secondaryText,
+    .listItem .secondary,
+    .cardText-secondary {
+        color: var(--ui-muted);
+    }
+
+    // Cards --------------------------------------------------------------------------------------------------------
+    .cardBox:not(.visualCardBox) .cardPadder {
+        background-color: var(--ui-raised);
+        box-shadow: none;
+    }
+
+    .cardContent-shadow,
+    .visualCardBox {
+        box-shadow: none;
+    }
+
+    .visualCardBox {
+        background: var(--ui-surface);
+    }
+
+    .cardScalable {
+        transition: transform var(--ui-dur-3) var(--ui-ease-out);
+    }
+
+    .cardImageContainer,
+    .cardContent,
+    .cardPadder,
+    .blurhash-canvas,
+    .cardOverlayContainer {
+        border-radius: var(--ui-radius-media);
+    }
+
+    .visualCardBox .blurhash-canvas,
+    .visualCardBox .cardContent,
+    .visualCardBox .cardOverlayContainer {
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .card-hoverable:hover .cardBox:not(.visualCardBox) .cardScalable {
+            transform: translateY(-4px);
+        }
+
+        .card-hoverable:hover .cardBox:not(.visualCardBox) .cardPadder {
+            box-shadow: var(--ui-shadow-lift);
+        }
+    }
+
+    // Hover overlay: a bottom shade and round frosted buttons instead of a flat grey veil
+    .cardOverlayContainer {
+        background: linear-gradient(0deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.12) 46%, rgba(0, 0, 0, 0.08) 100%);
+        transition: opacity var(--ui-dur-2) var(--ui-ease-out);
+    }
+
+    .cardOverlayButton,
+    .cardOverlayButton.paper-icon-button-light {
+        color: #fff;
+    }
+
+    .cardOverlayButtonIcon {
+        background-color: rgba(18, 20, 24, 0.55) !important;
+        transition: background-color var(--ui-dur-2) var(--ui-ease-out), transform var(--ui-dur-1) var(--ui-ease-out);
+
+        @supports (backdrop-filter: blur(1px)) {
+            backdrop-filter: blur(10px) saturate(var(--ui-saturate));
+        }
+    }
+
+    .cardOverlayButton:hover .cardOverlayButtonIcon {
+        background-color: rgba(255, 255, 255, 0.22) !important;
+    }
+
+    .cardOverlayButton:active .cardOverlayButtonIcon {
+        transform: scale(0.92);
+    }
+
+    .cardOverlayContainer > .cardOverlayFab-primary {
+        background-color: #fff;
+        color: #111317;
+        transition: transform var(--ui-dur-2) var(--ui-ease-out);
+
+        &:hover {
+            transform: scale(1.08);
+        }
+    }
+
+    .cardText {
+        color: var(--ui-text);
+        font-size: 0.875rem;
+    }
+
+    .cardText-first {
+        padding-top: 0.5em;
+        font-weight: 600;
+    }
+
+    .cardText-secondary {
+        font-size: 0.8rem;
+    }
+
+    .cardFooter {
+        padding: 0.35em 0.15em 0.75em;
+    }
+
+    .visualCardBox .cardFooter {
+        padding: 0.5em 0.75em 0.75em;
+    }
+
+    .innerCardFooter {
+        background: linear-gradient(0deg, rgba(0, 0, 0, 0.78), rgba(0, 0, 0, 0));
+        padding-top: 1.2em;
+    }
+
+    // Badges: the same filled accent circles as the rebuilt cards
+    .countIndicator,
+    .playedIndicator,
+    .fullSyncIndicator,
+    .mediaSourceIndicator {
+        background: var(--ui-accent);
+        color: var(--ui-on-accent);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+
+        & > svg {
+            fill: var(--ui-on-accent);
+        }
+    }
+
+    .cardIndicators {
+        top: 0.45em;
+
+        [dir="ltr"] & {
+            right: 0.45em;
+        }
+
+        [dir="rtl"] & {
+            left: 0.45em;
+        }
+    }
+
+    .itemProgressBar {
+        overflow: hidden;
+        height: 4px;
+        margin: 0 8px 8px;
+        border-radius: 2px;
+        background: rgba(255, 255, 255, 0.28);
+    }
+
+    .itemProgressBarForeground {
+        border-radius: 2px;
+        background-color: var(--ui-accent);
+    }
+
+    .card:focus-visible .cardBox.visualCardBox,
+    .card:focus-visible .cardBox:not(.visualCardBox) .cardScalable {
+        border-radius: calc(var(--ui-radius-media) + 0.5em);
+    }
+
+    // Buttons ------------------------------------------------------------------------------------------------------
+    .emby-button {
+        border-radius: var(--ui-radius-pill);
+        font-weight: 600;
+        transition: background-color var(--ui-dur-2) var(--ui-ease-out), color var(--ui-dur-2) var(--ui-ease-out), transform var(--ui-dur-1) var(--ui-ease-out);
+
+        &:active:not(:disabled) {
+            transform: scale(0.97);
+        }
+
+        &:focus-visible {
+            @include focus-ring;
+        }
+    }
+
+    a[data-role="button"],
+    .fab,
+    .raised {
+        background: var(--ui-tonal);
+        color: var(--ui-text);
+
+        &:hover {
+            background: var(--ui-tonal-hover);
+        }
+
+        &:focus {
+            background: var(--ui-tonal-hover);
+        }
+    }
+
+    .button-submit {
+        background: var(--ui-primary);
+        color: var(--ui-on-primary);
+
+        &:hover,
+        &:focus {
+            background: var(--ui-primary-hover);
+            color: var(--ui-on-primary);
+        }
+    }
+
+    .button-delete {
+        background: var(--ui-negative);
+        color: #fff;
+    }
+
+    .button-link,
+    .button-flat:hover {
+        color: var(--ui-accent-ink);
+    }
+
+    .paper-icon-button-light {
+        border-radius: 50%;
+        transition: background-color var(--ui-dur-2) var(--ui-ease-out), color var(--ui-dur-2) var(--ui-ease-out);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .paper-icon-button-light:hover:not(:disabled) {
+            background-color: var(--ui-hover);
+            color: var(--ui-text);
+        }
+    }
+
+    .paper-icon-button-light:active:not(:disabled) {
+        background-color: var(--ui-pressed);
+        color: var(--ui-text);
+    }
+
+    .paper-icon-button-light:focus-visible {
+        @include focus-ring;
+    }
+
+    .emby-scrollbuttons {
+        color: var(--ui-muted);
+    }
+
+    // Tabs ---------------------------------------------------------------------------------------------------------
+    .emby-tab-button {
+        border-radius: var(--ui-radius-pill);
+        color: var(--ui-muted);
+        font-weight: 600;
+        transition: background-color var(--ui-dur-2) var(--ui-ease-out), color var(--ui-dur-2) var(--ui-ease-out);
+    }
+
+    .emby-tab-button:hover {
+        background: var(--ui-hover);
+        color: var(--ui-text);
+    }
+
+    .emby-tab-button-active,
+    .emby-tab-button-active:hover {
+        background: var(--ui-primary);
+        color: var(--ui-on-primary);
+    }
+
+    // Fields -------------------------------------------------------------------------------------------------------
+    .emby-textarea {
+        padding-inline: 14px;
+    }
+
+    .emby-input,
+    .emby-textarea,
+    .emby-select-withcolor {
+        border: 0;
+        border-radius: 10px;
+        background: var(--ui-raised);
+        box-shadow: inset 0 0 0 1px var(--ui-control-line);
+        color: var(--ui-text);
+        transition: box-shadow var(--ui-dur-2) var(--ui-ease-out);
+
+        &:focus {
+            box-shadow: inset 0 0 0 2px var(--ui-accent);
+        }
+    }
+
+    .emby-input:not([type="color"]) {
+        padding-inline: 14px;
+    }
+
+    .emby-select-withcolor:not([disabled]) {
+        padding-inline-start: 14px;
+    }
+
+    .emby-select-withcolor:focus {
+        border-color: transparent !important;
+    }
+
+    .emby-select-withcolor > option {
+        background: var(--ui-raised);
+    }
+
+    .inputLabelFocused,
+    .selectLabelFocused,
+    .textareaLabelFocused {
+        color: var(--ui-accent-ink);
+    }
+
+    .emby-checkbox:checked + span + .checkboxOutline {
+        border-color: var(--ui-accent);
+        background-color: var(--ui-accent);
+    }
+
+    .checkboxOutline {
+        border-radius: 5px;
+    }
+
+    // Lists --------------------------------------------------------------------------------------------------------
+    .paperList {
+        overflow: hidden;
+        border-radius: var(--ui-radius-panel);
+        background: var(--ui-surface);
+    }
+
+    .listItem {
+        border-radius: 10px;
+        transition: background-color var(--ui-dur-2) var(--ui-ease-out);
+    }
+
+    .paperList .listItem {
+        border-radius: 0;
+    }
+
+    .listItem:hover {
+        background: var(--ui-hover);
+    }
+
+    .listItem-border {
+        border-color: var(--ui-line);
+    }
+
+    .listItemImage {
+        border-radius: 8px;
+    }
+
+    // Alphabet picker
+    .alphaPickerButton {
+        border-radius: 8px;
+        color: var(--ui-muted);
+    }
+
+    .alphaPickerButton:hover {
+        background: var(--ui-hover);
+        color: var(--ui-text);
+    }
+
+    .alphaPickerButton-selected {
+        background: var(--ui-primary);
+        color: var(--ui-on-primary);
+    }
+
+    // Dialogs, action sheets and toasts: frosted surfaces like the menus ------------------------------------------
+    .dialog {
+        border-radius: 20px;
+        background-color: var(--ui-glass-strong);
+        box-shadow: var(--ui-shadow-float);
+
+        @supports (backdrop-filter: blur(1px)) {
+            backdrop-filter: blur(var(--ui-blur-strong)) saturate(var(--ui-saturate));
+        }
+    }
+
+    .dialog.dialog-fullscreen,
+    .dialog.dialog-fixedSize.dialog-fullscreen-lowres {
+        @media (max-width: 599px) {
+            border-radius: 0;
+        }
+    }
+
+    .dialogBackdropOpened {
+        opacity: 0.55;
+    }
+
+    .formDialogHeader:not(.formDialogHeader-clear),
+    .formDialogFooter:not(.formDialogFooter-clear) {
+        background: transparent;
+    }
+
+    .formDialogFooter:not(.formDialogFooter-clear) {
+        border-top: 1px solid var(--ui-line);
+    }
+
+    .actionSheet {
+        padding: 6px;
+    }
+
+    .actionSheetMenuItem {
+        border-radius: 8px;
+    }
+
+    .actionSheetMenuItem:hover {
+        background: var(--ui-hover);
+    }
+
+    .toast {
+        border-radius: 12px;
+        background: var(--ui-glass-strong);
+        color: var(--ui-text);
+        box-shadow: var(--ui-shadow-float);
+
+        @supports (backdrop-filter: blur(1px)) {
+            backdrop-filter: blur(var(--ui-blur)) saturate(var(--ui-saturate));
+        }
+    }
+
+    // Multi-select bar
+    .selectionCommandsPanel {
+        background: var(--ui-glass-strong);
+
+        @supports (backdrop-filter: blur(1px)) {
+            backdrop-filter: blur(var(--ui-blur)) saturate(var(--ui-saturate));
+        }
+    }
+
+    // Scrollbars: thin and quiet
+    ::-webkit-scrollbar-track {
+        box-shadow: none;
+    }
+
+    ::-webkit-scrollbar-track-piece {
+        background-color: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        border-radius: 8px;
+        background-color: var(--ui-control-line);
+    }
+}
+
+// The library toolbar sits in the top bar's second row
+.uiLibraryToolbar {
+    gap: 8px 4px;
+    min-height: 56px !important;
+
+    .MuiButtonGroup-contained {
+        overflow: hidden;
+        border-radius: var(--ui-radius-pill);
+        box-shadow: none;
+    }
+
+    .MuiButtonGroup-contained .MuiButton-root {
+        border-color: transparent !important;
+        border-radius: 0;
+        background: var(--ui-primary);
+        color: var(--ui-on-primary);
+
+        &:hover {
+            background: var(--ui-primary-hover);
+        }
+
+        &.Mui-disabled {
+            opacity: 0.45;
+        }
+    }
+
+    .MuiButtonGroup-text .MuiButton-root {
+        min-width: 40px;
+        border: 0 !important;
+        border-radius: var(--ui-radius-pill);
+        color: var(--ui-text);
+
+        &:hover {
+            background: var(--ui-hover);
+        }
+    }
+
+    .MuiChip-root {
+        background: var(--ui-tonal);
+        color: var(--ui-muted);
+        font-weight: 600;
+    }
+}
+
+// Sign in: one centred frosted card with the brand above it (house rule R55); Sign in is the one strong button,
+// the other ways in are quiet text buttons below it (U9).
+html.modernShell #loginPage {
+    display: grid;
+    min-height: 100vh;
+    min-height: 100dvh;
+    place-items: center;
+    padding: 24px 16px;
+    background:
+        radial-gradient(60% 50% at 50% 0%, color-mix(in srgb, var(--ui-accent) 16%, transparent) 0%, transparent 70%),
+        var(--ui-ground);
+
+    > div:first-child {
+        box-sizing: border-box;
+        width: min(100%, 440px);
+        margin: 0 auto;
+        padding: 36px clamp(20px, 5vw, 40px) 20px !important;
+        border-radius: var(--ui-radius-sheet);
+        background: var(--ui-glass-strong);
+        box-shadow: var(--ui-shadow-float), inset 0 0 0 1px var(--ui-glass-line);
+        animation: ui-login-in var(--ui-dur-4) var(--ui-ease-out) both;
+
+        @supports (backdrop-filter: blur(1px)) {
+            backdrop-filter: blur(var(--ui-blur-strong)) saturate(var(--ui-saturate));
+        }
+
+        &::before {
+            content: "";
+            display: block;
+            width: 56px;
+            height: 56px;
+            margin: 0 auto 8px;
+            background: url("~assets/brand/icon-transparent.png") center / contain no-repeat;
+        }
+    }
+
+    .manualLoginForm,
+    .readOnlyContent {
+        max-width: none;
+    }
+
+    h1,
+    .sectionTitle {
+        margin: 0.2em 0 0.9em;
+        font-size: 1.6rem;
+        font-weight: 750;
+        letter-spacing: -0.025em;
+        text-align: center;
+    }
+
+    .visualLoginForm h1 {
+        margin-top: 0.2em !important;
+    }
+
+    .inputContainer {
+        margin-bottom: 1.2em;
+    }
+
+    .emby-input {
+        min-height: 48px;
+        font-size: 1rem;
+    }
+
+    .button-submit {
+        min-height: 48px;
+        margin-top: 0.6em;
+        font-size: 1rem;
+    }
+
+    // Quiet ways in: text buttons
+    .btnCancel,
+    .btnManual,
+    .btnQuick,
+    .btnForgotPassword,
+    .btnSelectServer {
+        min-height: 40px;
+        margin: 2px 0;
+        background: transparent;
+        color: var(--ui-muted);
+        font-size: 0.92rem;
+
+        &:hover,
+        &:focus {
+            background: var(--ui-hover);
+            color: var(--ui-text);
+        }
+    }
+
+    .readOnlyContent {
+        margin: 0.75em auto 0 !important;
+    }
+
+    .loginDisclaimerContainer {
+        color: var(--ui-muted);
+        font-size: 0.85rem;
+        text-align: center;
+    }
+
+    // Public user tiles
+    #divUsers .cardImageContainer,
+    #divUsers .cardContent,
+    #divUsers .cardPadder {
+        border-radius: 50%;
+    }
+}
+
+@keyframes ui-login-in {
+    from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.985);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.modernShell #loginPage > div:first-child {
+        animation: none;
+    }
+}
+
+// Player controls: a soft, long scrim instead of a short band; a rounded timeline that thickens under the pointer;
+// round frosted hover on the buttons and a larger play/pause.
+html.modernShell body {
+    .videoOsdBottom {
+        padding-top: 10em;
+        background: linear-gradient(0deg, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.55) 38%, rgba(0, 0, 0, 0.18) 72%, rgba(0, 0, 0, 0) 100%);
+        transition: opacity var(--ui-dur-3) var(--ui-ease-out), transform var(--ui-dur-3) var(--ui-ease-out);
+    }
+
+    .videoOsdBottom-hidden {
+        transform: translateY(12px);
+    }
+
+    .skinHeader-withBackground.osdHeader {
+        background: linear-gradient(180deg, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.3) 55%, rgba(0, 0, 0, 0) 100%);
+        transition: opacity var(--ui-dur-3) var(--ui-ease-out);
+    }
+
+    .osdHeader .pageTitle,
+    .osdHeader h3 {
+        font-size: 1.05rem;
+        font-weight: 650;
+    }
+
+    .osdControls {
+        padding: 0 clamp(12px, 2.4vw, 40px);
+    }
+
+    .osdTitle {
+        font-size: 1.15rem;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+    }
+
+    .osdTimeText,
+    .osdPositionText,
+    .osdDurationText {
+        font-variant-numeric: tabular-nums;
+    }
+
+    .osdTextContainer {
+        color: rgba(255, 255, 255, 0.82);
+    }
+
+    // Timeline
+    .videoOsdBottom .mdl-slider-container {
+        height: 1.6em;
+    }
+
+    .videoOsdBottom .mdl-slider-background-flex {
+        height: 4px;
+        margin-top: -2px;
+        border-radius: 4px;
+        background: rgba(255, 255, 255, 0.24);
+        transition: height var(--ui-dur-2) var(--ui-ease-out), margin-top var(--ui-dur-2) var(--ui-ease-out);
+    }
+
+    .videoOsdBottom .mdl-slider-container:hover .mdl-slider-background-flex {
+        height: 7px;
+        margin-top: -3.5px;
+    }
+
+    .videoOsdBottom .mdl-slider-background-lower {
+        border-radius: 4px;
+        background-color: var(--ui-accent);
+    }
+
+    .videoOsdBottom .mdl-slider-background-upper {
+        background: rgba(255, 255, 255, 0.36);
+    }
+
+    .videoOsdBottom .mdl-slider::-webkit-slider-thumb {
+        width: 14px;
+        height: 14px;
+        background: #fff;
+        box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.18), 0 2px 8px rgba(0, 0, 0, 0.4);
+        transform: scale(0.85);
+        transition: transform var(--ui-dur-2) var(--ui-ease-out);
+    }
+
+    .videoOsdBottom .mdl-slider-container:hover .mdl-slider::-webkit-slider-thumb {
+        transform: scale(1.15);
+    }
+
+    .videoOsdBottom .mdl-slider::-moz-range-thumb {
+        width: 14px;
+        height: 14px;
+        background: #fff;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    }
+
+    .sliderBubble {
+        overflow: hidden;
+        border-radius: 10px;
+        background: rgba(18, 20, 24, 0.72);
+        box-shadow: var(--ui-shadow-float);
+        font-variant-numeric: tabular-nums;
+
+        @supports (backdrop-filter: blur(1px)) {
+            backdrop-filter: blur(var(--ui-blur)) saturate(var(--ui-saturate));
+        }
+    }
+
+    .chapterThumb {
+        border-radius: 10px;
+    }
+
+    .sliderMarker {
+        border-radius: 2px;
+    }
+
+    // Buttons
+    .videoOsdBottom .paper-icon-button-light,
+    .osdHeader .headerButton {
+        color: #fff;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .videoOsdBottom .paper-icon-button-light:hover:not(:disabled),
+        .osdHeader .paper-icon-button-light:hover:not(:disabled) {
+            background-color: rgba(255, 255, 255, 0.14);
+            color: #fff;
+        }
+    }
+
+    .videoOsdBottom .btnPause .xlargePaperIconButton {
+        font-size: 2.4em;
+    }
+
+    .videoOsdBottom .paper-icon-button-light:active:not(:disabled) {
+        background-color: rgba(255, 255, 255, 0.22);
+        color: #fff;
+        transform: scale(0.94);
+    }
+
+    .videoOsdBottom .osdVolumeSliderContainer .mdl-slider-background-flex {
+        height: 4px;
+        margin-top: -2px;
+    }
+
+    // Up next and skip prompts
+    .upNextContainer,
+    .skip-button {
+        border-radius: 14px;
+        background: rgba(18, 20, 24, 0.66);
+        box-shadow: var(--ui-shadow-float);
+
+        @supports (backdrop-filter: blur(1px)) {
+            backdrop-filter: blur(var(--ui-blur)) saturate(var(--ui-saturate));
+        }
+    }
+}
+
+// Subtitles move up out of the way while the controls are shown (Chromium and Safari render cues in this box)
+html.modernShell .htmlvideoplayer::-webkit-media-text-track-container {
+    transition: transform var(--ui-dur-3) var(--ui-ease-out);
+}
+
+html.modernShell:has(.videoOsdBottom:not(.videoOsdBottom-hidden)) .htmlvideoplayer::-webkit-media-text-track-container {
+    transform: translateY(-104px);
+}

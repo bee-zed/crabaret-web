@@ -1,0 +1,836 @@
+@use "./mixins" as *;
+
+// ---------------------------------------------------------------- Artwork
+
+.uiArtwork {
+    position: relative;
+    overflow: hidden;
+    background: var(--ui-raised);
+
+    img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        transition: opacity var(--ui-dur-4) var(--ui-ease-out), transform var(--ui-dur-4) var(--ui-ease-out), filter var(--ui-dur-3) var(--ui-ease-out);
+    }
+
+    &.uiArtwork-loaded img {
+        opacity: 1;
+    }
+}
+
+.uiArtwork-blur {
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.uiArtwork-fallback {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(160deg, var(--ui-raised), var(--ui-surface));
+    color: var(--ui-faint);
+}
+
+// ---------------------------------------------------------------- Cards
+
+.uiCard {
+    --ui-card-w: clamp(124px, 11.5vw, 188px);
+    --ui-card-ratio: 2 / 3;
+
+    position: relative;
+    width: var(--ui-card-w);
+    flex-shrink: 0;
+    scroll-snap-align: start;
+}
+
+.uiCard-landscape {
+    --ui-card-w: clamp(220px, 21vw, 340px);
+    --ui-card-ratio: 16 / 9;
+}
+
+.uiCard-square {
+    --ui-card-w: clamp(132px, 12vw, 196px);
+    --ui-card-ratio: 1 / 1;
+}
+
+.uiCard-person {
+    --ui-card-w: clamp(108px, 9vw, 148px);
+    --ui-card-ratio: 1 / 1;
+}
+
+.uiCard-link {
+    display: block;
+    border-radius: var(--ui-radius-media);
+    color: inherit;
+    text-decoration: none;
+    outline: none;
+}
+
+.uiCard-frame {
+    position: relative;
+    aspect-ratio: var(--ui-card-ratio);
+    overflow: hidden;
+    border-radius: var(--ui-radius-media);
+    background: var(--ui-raised);
+    box-shadow: inset 0 0 0 1px var(--ui-line);
+    transform: translateZ(0);
+    transition: transform var(--ui-dur-3) var(--ui-ease-out), box-shadow var(--ui-dur-3) var(--ui-ease-out);
+
+    .uiArtwork {
+        position: absolute;
+        inset: 0;
+    }
+
+    .uiCard-person & {
+        border-radius: 50%;
+    }
+}
+
+.uiCard-shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0) 38%, rgba(0, 0, 0, 0) 62%, rgba(0, 0, 0, 0.45) 100%);
+    opacity: 0;
+    transition: opacity var(--ui-dur-3) var(--ui-ease-out);
+    pointer-events: none;
+}
+
+.uiCard-fallback {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 12px;
+    color: var(--ui-faint);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: center;
+
+    svg {
+        font-size: 2rem;
+        opacity: 0.7;
+    }
+
+    span {
+        display: -webkit-box;
+        overflow: hidden;
+        color: var(--ui-muted);
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+    }
+}
+
+@media (hover: hover) {
+    .uiCard:hover .uiCard-frame {
+        box-shadow: var(--ui-shadow-lift), inset 0 0 0 1px var(--ui-glass-rim);
+        transform: translateY(-4px) scale(1.025);
+    }
+
+    .uiCard:hover .uiCard-shade {
+        opacity: 1;
+    }
+
+    .uiCard:hover .uiArtwork img {
+        transform: scale(1.04);
+    }
+}
+
+.uiCard-link:focus-visible .uiCard-frame {
+    box-shadow: var(--ui-focus);
+    transform: translateY(-4px) scale(1.025);
+}
+
+.uiCard-badge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: inline-grid;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 6px;
+    place-items: center;
+    border-radius: var(--ui-radius-pill);
+    background: rgba(10, 12, 14, 0.72);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+
+    @supports (backdrop-filter: blur(1px)) {
+        backdrop-filter: blur(10px);
+    }
+}
+
+.uiCard-badge-played {
+    padding: 0;
+    background: var(--ui-accent);
+    box-shadow: none;
+    color: var(--ui-on-accent);
+    font-size: 1rem;
+}
+
+.uiCard-progress {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    left: 8px;
+    height: 4px;
+    overflow: hidden;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.32);
+
+    span {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+        background: var(--ui-accent);
+        box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2);
+    }
+}
+
+.uiCard-text {
+    padding: 10px 2px 0;
+    min-width: 0;
+
+    .uiCard-person & {
+        text-align: center;
+    }
+}
+
+.uiCard-title {
+    overflow: hidden;
+    color: var(--ui-text);
+    font-size: 0.92rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.uiCard-subtitle {
+    margin-top: 2px;
+    overflow: hidden;
+    color: var(--ui-muted);
+    font-size: 0.82rem;
+    line-height: 1.35;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+// Play in the middle and More in the corner, on hover or keyboard focus
+.uiCard-actions {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    aspect-ratio: var(--ui-card-ratio);
+    pointer-events: none;
+}
+
+.uiCard-action {
+    position: absolute;
+    display: inline-grid;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(12, 14, 16, 0.6);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+    color: #fff;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: auto;
+    transform: scale(0.85);
+    transition: opacity var(--ui-dur-2) var(--ui-ease-out), transform var(--ui-dur-3) var(--ui-ease-spring), background-color var(--ui-dur-2) var(--ui-ease-out);
+
+    @supports (backdrop-filter: blur(1px)) {
+        backdrop-filter: blur(12px) saturate(160%);
+    }
+
+    &:hover {
+        background: rgba(12, 14, 16, 0.85);
+    }
+
+    &:focus-visible {
+        opacity: 1;
+        transform: none;
+    }
+
+    &:not(.uiCard-play) {
+        right: 8px;
+        bottom: 8px;
+    }
+}
+
+.uiCard-play {
+    top: 50%;
+    left: 50%;
+    width: 52px;
+    height: 52px;
+    margin: -26px 0 0 -26px;
+    background: rgba(255, 255, 255, 0.92);
+    color: #0b0c0e;
+
+    svg {
+        font-size: 2rem;
+    }
+
+    &:hover {
+        background: #fff;
+        transform: scale(1.08) !important;
+    }
+}
+
+@media (hover: hover) {
+    .uiCard:hover .uiCard-action,
+    .uiCard:focus-within .uiCard-action {
+        opacity: 1;
+        transform: translateY(-4px) scale(1);
+    }
+}
+
+// Without a pointer to hover with, a tap on the poster opens the page, and More is always in view
+@media (hover: none) {
+    .uiCard-play {
+        display: none;
+    }
+
+    .uiCard-action {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+// A started item keeps its progress bar clear of the More button
+.uiCard:has(.uiCard-progress) .uiCard-action:not(.uiCard-play) {
+    top: 8px;
+    bottom: auto;
+}
+
+.uiCard-person .uiCard-actions {
+    display: none;
+}
+
+// ---------------------------------------------------------------- Skeletons
+
+.uiSkeleton {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--ui-radius-media);
+    background: var(--ui-skeleton);
+    box-shadow: none;
+
+    &::after {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, transparent, var(--ui-skeleton-shine), transparent);
+        content: "";
+        transform: translateX(-100%);
+        animation: ui-shimmer 1.6s var(--ui-ease-in-out) infinite;
+    }
+}
+
+.uiSkeleton-line {
+    height: 12px;
+    margin-top: 6px;
+    border-radius: 6px;
+}
+
+.uiSkeleton-short {
+    width: 55%;
+}
+
+@keyframes ui-shimmer {
+    to {
+        transform: translateX(100%);
+    }
+}
+
+// ---------------------------------------------------------------- Rows
+
+.uiRow {
+    position: relative;
+    margin-top: 36px;
+}
+
+.uiRow-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 14px;
+    padding: 0 var(--ui-gutter);
+}
+
+.uiRow-title {
+    margin: 0;
+    color: var(--ui-text);
+    font-size: 1.3rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+}
+
+.uiRow-titleLink {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    border-radius: 8px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.uiRow-titleChevron {
+    color: var(--ui-muted);
+    transition: transform var(--ui-dur-2) var(--ui-ease-out), color var(--ui-dur-2) var(--ui-ease-out);
+
+    .uiRow-titleLink:hover & {
+        color: var(--ui-text);
+        transform: translateX(3px);
+    }
+}
+
+.uiRow-arrows {
+    display: flex;
+    gap: 6px;
+
+    @media (hover: none), (max-width: 799px) {
+        display: none;
+    }
+}
+
+.uiRow-arrow {
+    display: inline-grid;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ui-tonal);
+    color: var(--ui-text);
+    cursor: pointer;
+    transition: background-color var(--ui-dur-2) var(--ui-ease-out), opacity var(--ui-dur-2) var(--ui-ease-out), transform var(--ui-dur-1) var(--ui-ease-out);
+
+    &:hover:not(:disabled) {
+        background: var(--ui-tonal-hover);
+    }
+
+    &:active:not(:disabled) {
+        transform: scale(0.92);
+    }
+
+    &:disabled {
+        cursor: default;
+        opacity: 0.35;
+    }
+}
+
+.uiRow-viewport {
+    position: relative;
+}
+
+.uiRow-scroller {
+    display: flex;
+    gap: clamp(12px, 1.2vw, 18px);
+    // Room above and below for the lifted card and its shadow
+    padding: 8px var(--ui-gutter) 18px;
+    margin: -8px 0 -18px;
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: var(--ui-gutter);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+// ---------------------------------------------------------------- Grid
+
+.uiGrid {
+    --ui-grid-min: clamp(128px, 11.5vw, 184px);
+
+    display: grid;
+    gap: 28px clamp(12px, 1.3vw, 20px);
+    grid-template-columns: repeat(auto-fill, minmax(var(--ui-grid-min), 1fr));
+
+    .uiCard {
+        width: auto;
+    }
+
+    @media (max-width: 599px) {
+        --ui-grid-min: 104px;
+
+        gap: 20px 12px;
+    }
+}
+
+.uiGrid-landscape {
+    --ui-grid-min: clamp(220px, 20vw, 320px);
+}
+
+.uiGrid-person {
+    --ui-grid-min: clamp(104px, 9vw, 140px);
+}
+
+// ---------------------------------------------------------------- Buttons
+
+// The one prominent action: a white (dark theme) or near-black (light theme) pill
+.uiPlayButton {
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 10px;
+    min-height: 52px;
+    padding: 0 28px 0 20px;
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-primary);
+    color: var(--ui-on-primary);
+    cursor: pointer;
+    font: inherit;
+    transition: background-color var(--ui-dur-2) var(--ui-ease-out), transform var(--ui-dur-1) var(--ui-ease-out), box-shadow var(--ui-dur-3) var(--ui-ease-out);
+
+    &:hover {
+        background: var(--ui-primary-hover);
+        box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+    }
+
+    &:active {
+        transform: scale(0.97);
+    }
+
+    &:focus-visible {
+        outline: none;
+        box-shadow: var(--ui-focus);
+    }
+}
+
+.uiPlayButton-medium {
+    min-height: 44px;
+    padding: 0 22px 0 16px;
+}
+
+.uiPlayButton-icon {
+    font-size: 2rem !important;
+
+    .uiPlayButton-medium & {
+        font-size: 1.6rem !important;
+    }
+}
+
+.uiPlayButton-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 1.15;
+    text-align: left;
+}
+
+.uiPlayButton-label {
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.uiPlayButton-detail {
+    font-size: 0.8rem;
+    font-weight: 600;
+    opacity: 0.75;
+}
+
+.uiPlayButton-progress {
+    position: absolute;
+    right: 24px;
+    bottom: 7px;
+    left: 52px;
+    height: 3px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--ui-on-primary) 18%, transparent);
+
+    span {
+        display: block;
+        height: 100%;
+        background: var(--ui-accent);
+    }
+}
+
+// Resume with "Play from beginning" attached: one pill, two parts
+.uiPlayGroup {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: stretch;
+    gap: 2px;
+}
+
+.uiPlayButton-split {
+    border-start-end-radius: 6px;
+    border-end-end-radius: 6px;
+    padding-right: 24px;
+}
+
+.uiPlayButton-restart {
+    display: inline-grid;
+    width: 52px;
+    place-items: center;
+    border: 0;
+    border-radius: 6px var(--ui-radius-pill) var(--ui-radius-pill) 6px;
+    background: var(--ui-primary);
+    color: var(--ui-on-primary);
+    cursor: pointer;
+    transition: background-color var(--ui-dur-2) var(--ui-ease-out), transform var(--ui-dur-1) var(--ui-ease-out);
+
+    &:hover {
+        background: var(--ui-primary-hover);
+    }
+
+    &:active {
+        transform: scale(0.95);
+    }
+
+    &:focus-visible {
+        outline: none;
+        box-shadow: var(--ui-focus);
+    }
+}
+
+.uiWatched-on svg {
+    color: var(--ui-accent-ink);
+
+    .ui-onArt & {
+        color: #fff;
+    }
+}
+
+// Quieter actions beside it: icon and words on a tonal pill (house rules U11, U12)
+.uiActionButton {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 18px 0 14px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-tonal);
+    color: var(--ui-text);
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color var(--ui-dur-2) var(--ui-ease-out), transform var(--ui-dur-1) var(--ui-ease-out);
+
+    @supports (backdrop-filter: blur(1px)) {
+        backdrop-filter: blur(14px) saturate(150%);
+    }
+
+    &:hover {
+        background: var(--ui-tonal-hover);
+    }
+
+    &:active {
+        transform: scale(0.96);
+    }
+
+    &:focus-visible {
+        outline: none;
+        box-shadow: var(--ui-focus);
+    }
+
+    &[aria-pressed="true"] svg {
+        color: var(--ui-accent-ink);
+    }
+
+    .ui-onArt &[aria-pressed="true"] svg {
+        color: #fff;
+    }
+
+    // After the rules above, to win over both: a favourite is red everywhere
+    &[aria-pressed="true"] svg.uiFavoriteOn {
+        color: var(--ui-negative);
+    }
+}
+
+.uiActionButton-icon {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+}
+
+.uiStepper-arrow[aria-disabled="true"] {
+    cursor: default;
+    opacity: 0.4;
+
+    &:hover {
+        background: var(--ui-tonal);
+    }
+
+    &:active {
+        transform: none;
+    }
+}
+
+// ---------------------------------------------------------------- Page frame
+
+.uiPage {
+    padding-bottom: calc(env(safe-area-inset-bottom) + 120px);
+    color: var(--ui-text);
+}
+
+.uiPage-body {
+    padding: 8px var(--ui-gutter) 0;
+}
+
+.uiPage-title {
+    margin: 12px 0 4px;
+    color: var(--ui-text);
+    font-size: clamp(1.6rem, 2.4vw, 2.1rem);
+    font-weight: 750;
+    letter-spacing: -0.025em;
+}
+
+.uiEmpty {
+    padding: 48px var(--ui-gutter);
+    color: var(--ui-muted);
+    font-size: 1rem;
+}
+
+// Entrance: the parts of a screen rise in one after another
+.uiRise {
+    animation: ui-rise var(--ui-dur-4) var(--ui-ease-out) both;
+    animation-delay: calc(var(--ui-rise-index, 0) * 70ms);
+}
+
+@keyframes ui-rise {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 18px, 0);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+// ---------------------------------------------------------------- Heroes (shared by Home and details)
+
+// A scrim that keeps white text readable on any picture: dark at the reading side and the foot,
+// fading into the page's own ground at the very bottom
+.uiHero-scrim {
+    position: absolute;
+    inset: 0;
+    // The fade into the page is the top layer, so the foot of the artwork matches the page exactly
+    background:
+        linear-gradient(0deg, var(--ui-ground) 0%, rgba(6, 7, 9, 0) 18%),
+        linear-gradient(90deg, rgba(6, 7, 9, 0.88) 0%, rgba(6, 7, 9, 0.62) calc(var(--ui-shell-left) * 0.6 + 30%), rgba(6, 7, 9, 0.1) 64%, rgba(6, 7, 9, 0) 100%),
+        linear-gradient(0deg, rgba(6, 7, 9, 0.6) 0%, rgba(6, 7, 9, 0) 52%),
+        linear-gradient(180deg, rgba(6, 7, 9, 0.5) 0%, rgba(6, 7, 9, 0) 22%);
+    pointer-events: none;
+
+    @media (max-width: 799px) {
+        background: linear-gradient(0deg, var(--ui-hero-fade, var(--ui-ground)) 0%, rgba(6, 7, 9, 0.82) 30%, rgba(6, 7, 9, 0.25) 62%, rgba(6, 7, 9, 0.45) 100%);
+    }
+}
+
+[data-theme="light"] .uiHero-scrim {
+    // Light theme: the artwork ends in a clean edge above the white page, so white text always sits on dark
+    background:
+        linear-gradient(90deg, rgba(6, 7, 9, 0.86) 0%, rgba(6, 7, 9, 0.58) 34%, rgba(6, 7, 9, 0.1) 66%, rgba(6, 7, 9, 0) 100%),
+        linear-gradient(0deg, rgba(6, 7, 9, 0.55) 13%, rgba(6, 7, 9, 0.35) 24%, rgba(6, 7, 9, 0) 50%),
+        linear-gradient(180deg, rgba(6, 7, 9, 0.5) 0%, rgba(6, 7, 9, 0) 22%);
+
+    @media (max-width: 799px) {
+        background: linear-gradient(0deg, rgba(6, 7, 9, 0.85) 0%, rgba(6, 7, 9, 0.78) 32%, rgba(6, 7, 9, 0.25) 64%, rgba(6, 7, 9, 0.45) 100%);
+    }
+}
+
+.uiTitleLogo {
+    display: block;
+    max-width: min(460px, 78%);
+    max-height: clamp(72px, 15vh, 168px);
+    object-fit: contain;
+    object-position: left bottom;
+    filter: drop-shadow(0 6px 24px rgba(0, 0, 0, 0.55));
+}
+
+.uiTitleText {
+    display: block;
+    color: #fff;
+    font-size: clamp(2rem, 4.4vw, 3.6rem);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1;
+    text-shadow: 0 4px 30px rgba(0, 0, 0, 0.45);
+}
+
+.uiMeta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 0;
+    color: var(--ui-muted);
+    font-size: 0.95rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+.uiMeta-part {
+    display: inline-flex;
+
+    // Phones: the genres would wrap onto a line of their own
+    @media (max-width: 599px) {
+        &.uiMeta-genres {
+            display: none;
+        }
+    }
+
+    align-items: center;
+    white-space: nowrap;
+
+    & + &::before {
+        margin: 0 10px;
+        color: var(--ui-faint);
+        content: "·";
+    }
+}
+
+.uiMeta-rating {
+    padding: 1px 6px;
+    border-radius: 5px;
+    box-shadow: inset 0 0 0 1px var(--ui-control-line);
+    font-size: 0.82rem;
+    font-weight: 650;
+}
+
+.uiMeta-score {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+
+    svg {
+        color: var(--ui-star);
+        font-size: 1.15em;
+    }
+}
+
+.uiHero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 24px;
+}

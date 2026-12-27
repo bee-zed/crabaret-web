@@ -1,0 +1,110 @@
+import ArrowUpwardRounded from '@mui/icons-material/ArrowUpwardRounded';
+import FolderOutlined from '@mui/icons-material/FolderOutlined';
+import Alert from '@mui/material/Alert';
+import Button from '@mui/material/Button';
+import Dialog from '@mui/material/Dialog';
+import DialogActions from '@mui/material/DialogActions';
+import DialogContent from '@mui/material/DialogContent';
+import DialogTitle from '@mui/material/DialogTitle';
+import LinearProgress from '@mui/material/LinearProgress';
+import List from '@mui/material/List';
+import ListItemButton from '@mui/material/ListItemButton';
+import ListItemIcon from '@mui/material/ListItemIcon';
+import ListItemText from '@mui/material/ListItemText';
+import MenuItem from '@mui/material/MenuItem';
+import Stack from '@mui/material/Stack';
+import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
+import React, { type ChangeEvent, type FC, useCallback, useState } from 'react';
+
+import globalize from 'lib/globalize';
+
+import { getErrorText, type ServerFolder, useServerFolders } from '../useServerSettings';
+
+interface FolderRowProps {
+    name: string
+    path: string
+    isUp?: boolean
+    onOpen: (path: string) => void
+}
+
+const FolderRow: FC<FolderRowProps> = ({ name, path, isUp, onOpen }) => {
+    const onClick = useCallback(() => onOpen(path), [ onOpen, path ]);
+
+    return (
+        <ListItemButton onClick={onClick}>
+            <ListItemIcon>{isUp ? <ArrowUpwardRounded /> : <FolderOutlined />}</ListItemIcon>
+            <ListItemText primary={name} />
+        </ListItemButton>
+    );
+};
+
+interface AddFolderDialogProps {
+    isSaving: boolean
+    error: unknown
+    onAdd: (folder: ServerFolder) => void
+    onClose: () => void
+}
+
+/** Walks through the folders of the device the server runs on, then asks what the chosen one holds. */
+const AddFolderDialog: FC<AddFolderDialogProps> = ({ isSaving, error, onAdd, onClose }) => {
+    const [ path, setPath ] = useState('');
+    const [ chosen, setChosen ] = useState<string>();
+    const [ name, setName ] = useState('');
+    const [ kind, setKind ] = useState<ServerFolder['kind']>('movies');
+    const { data, error: listError, isFetching } = useServerFolders(path, chosen === undefined);
+
+    const onChoose = useCallback(() => {
+        if (!data?.path) return;
+        setChosen(data.path);
+        setName(data.path.split(/[\\/]/).filter(Boolean).pop() ?? '');
+        setKind(/tv|show|serie/i.test(data.path) ? 'tvshows' : 'movies');
+    }, [ data ]);
+    const onBack = useCallback(() => setChosen(undefined), []);
+    const onNameChange = useCallback((e: ChangeEvent<HTMLInputElement>) => setName(e.target.value), []);
+    const onKindChange = useCallback((e: ChangeEvent<HTMLInputElement>) => setKind(e.target.value as ServerFolder['kind']), []);
+    const onSubmit = useCallback(() => {
+        if (chosen) onAdd({ name: name.trim(), kind, path: chosen });
+    }, [ chosen, kind, name, onAdd ]);
+
+    return (
+        <Dialog open fullWidth maxWidth='sm' onClose={onClose}>
+            <DialogTitle>{globalize.translate(chosen === undefined ? 'FolderChoose' : 'FolderAdd')}</DialogTitle>
+            {chosen === undefined ? (
+                <DialogContent sx={{ height: 420 }}>
+                    <Typography color='textSecondary' sx={{ overflowWrap: 'anywhere' }}>{data?.path ?? path}</Typography>
+                    {isFetching && <LinearProgress />}
+                    {listError ? <Alert severity='error'>{getErrorText(listError)}</Alert> : (
+                        <List>
+                            {data?.parent != null && <FolderRow isUp name={globalize.translate('FolderUp')} path={data.parent} onOpen={setPath} />}
+                            {data?.folders.map(folder => <FolderRow key={folder.path} {...folder} onOpen={setPath} />)}
+                        </List>
+                    )}
+                    {!!data?.videos && <Typography color='textSecondary'>{globalize.translate('FolderVideos', data.videos)}</Typography>}
+                </DialogContent>
+            ) : (
+                <DialogContent>
+                    <Stack spacing={3} sx={{ pt: 1 }}>
+                        <Typography color='textSecondary' sx={{ overflowWrap: 'anywhere' }}>{chosen}</Typography>
+                        <TextField required label={globalize.translate('LabelName')} value={name} onChange={onNameChange} slotProps={{ htmlInput: { maxLength: 60 } }} />
+                        <TextField select label={globalize.translate('LabelContentType')} value={kind} onChange={onKindChange}>
+                            <MenuItem value='movies'>{globalize.translate('Movies')}</MenuItem>
+                            <MenuItem value='tvshows'>{globalize.translate('Shows')}</MenuItem>
+                        </TextField>
+                        {!!error && <Alert severity='error'>{getErrorText(error)}</Alert>}
+                    </Stack>
+                </DialogContent>
+            )}
+            <DialogActions>
+                <Button variant='text' onClick={chosen === undefined ? onClose : onBack}>
+                    {globalize.translate(chosen === undefined ? 'ButtonCancel' : 'ButtonBack')}
+                </Button>
+                {chosen === undefined ?
+                    <Button disabled={!data?.path || isFetching} onClick={onChoose}>{globalize.translate('FolderUse')}</Button> :
+                    <Button disabled={!name.trim()} loading={isSaving} onClick={onSubmit}>{globalize.translate('Add')}</Button>}
+            </DialogActions>
+        </Dialog>
+    );
+};
+
+export default AddFolderDialog;

@@ -1,0 +1,168 @@
+// Design tokens for the modern app.
+//
+// Every colour, radius, shadow and duration used by the modern shell and its screens is a role defined here, once,
+// with a dark and a light value. Components use these roles only (never a colour picked for one element).
+// Themes other than "dark" and "light" (Catppuccin, Blue Radiance, ...) get roles derived from their MUI palette.
+
+:root {
+    // Type: one face (Inter), with Noto for the scripts Inter does not cover
+    --ui-font:
+        "Inter Variable",
+        "Inter",
+        "Noto Sans",
+        "Noto Sans JP",
+        "Noto Sans KR",
+        "Noto Sans SC",
+        "Noto Sans TC",
+        "Noto Sans HK",
+        system-ui,
+        -apple-system,
+        "Segoe UI",
+        sans-serif;
+
+    // Shape
+    --ui-radius-xs: 6px;
+    --ui-radius-sm: 8px;
+    --ui-radius-media: 10px;
+    --ui-radius-panel: 16px;
+    --ui-radius-sheet: 22px;
+    --ui-radius-pill: 999px;
+
+    // Motion
+    --ui-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ui-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+    --ui-ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+    --ui-dur-1: 120ms;
+    --ui-dur-2: 200ms;
+    --ui-dur-3: 320ms;
+    --ui-dur-4: 520ms;
+    --ui-dur-hero: 900ms;
+
+    // Layout
+    --ui-sidebar-full: 252px;
+    --ui-sidebar-rail: 80px;
+    --ui-topbar-height: 64px;
+    --ui-gutter: clamp(16px, 3.4vw, 56px);
+    /* stylelint-disable-next-line length-zero-no-unit -- used inside calc(), where a bare 0 is invalid */
+    --ui-shell-left: 0px;
+
+    // Glass (chrome only: top bar, sidebar, menus, dialogs, player controls)
+    --ui-blur: 22px;
+    --ui-blur-strong: 34px;
+    --ui-saturate: 165%;
+
+    // Derived roles: used by every theme that does not set its own below
+    --ui-ground: var(--jf-palette-background-default);
+    --ui-surface: var(--jf-palette-background-paper);
+    --ui-raised: rgba(var(--jf-palette-text-primaryChannel) / 0.08);
+    --ui-hover: rgba(var(--jf-palette-text-primaryChannel) / 0.06);
+    --ui-pressed: rgba(var(--jf-palette-text-primaryChannel) / 0.12);
+    --ui-selected: rgba(var(--jf-palette-text-primaryChannel) / 0.12);
+    --ui-line: rgba(var(--jf-palette-text-primaryChannel) / 0.1);
+    --ui-control-line: rgba(var(--jf-palette-text-primaryChannel) / 0.42);
+    --ui-text: var(--jf-palette-text-primary);
+    --ui-muted: var(--jf-palette-text-secondary);
+    --ui-faint: var(--jf-palette-text-secondary);
+    --ui-accent: var(--jf-palette-primary-main);
+    --ui-accent-ink: var(--jf-palette-primary-main);
+    --ui-on-accent: var(--jf-palette-primary-contrastText);
+    --ui-primary: var(--jf-palette-text-primary);
+    --ui-on-primary: var(--jf-palette-background-default);
+    --ui-primary-hover: rgba(var(--jf-palette-text-primaryChannel) / 0.86);
+    --ui-tonal: rgba(var(--jf-palette-text-primaryChannel) / 0.12);
+    --ui-tonal-hover: rgba(var(--jf-palette-text-primaryChannel) / 0.2);
+    --ui-glass: rgba(var(--jf-palette-background-paperChannel) / 0.72);
+    --ui-glass-strong: rgba(var(--jf-palette-background-paperChannel) / 0.88);
+    --ui-glass-line: rgba(var(--jf-palette-text-primaryChannel) / 0.1);
+    --ui-glass-rim: rgba(var(--jf-palette-text-primaryChannel) / 0.18);
+    --ui-scrim: rgba(0, 0, 0, 0.56);
+    --ui-skeleton: rgba(var(--jf-palette-text-primaryChannel) / 0.07);
+    --ui-skeleton-shine: rgba(var(--jf-palette-text-primaryChannel) / 0.06);
+    --ui-star: #f5c518;
+    --ui-positive: #3fc07a;
+    --ui-negative: #f0566f;
+    --ui-shadow-float: 0 24px 60px -18px rgba(0, 0, 0, 0.55), 0 8px 20px -8px rgba(0, 0, 0, 0.4);
+    --ui-shadow-lift: 0 18px 36px -14px rgba(0, 0, 0, 0.6);
+    --ui-focus: 0 0 0 2px var(--ui-ground), 0 0 0 4px var(--ui-accent);
+}
+
+// Dark (the default)
+[data-theme="dark"] {
+    --ui-ground: #0b0c0e;
+    --ui-surface: #15171a;
+    --ui-raised: #1d2024;
+    --ui-hover: rgba(255, 255, 255, 0.06);
+    --ui-pressed: rgba(255, 255, 255, 0.1);
+    --ui-selected: rgba(255, 255, 255, 0.11);
+    --ui-line: rgba(255, 255, 255, 0.08);
+    --ui-control-line: rgba(255, 255, 255, 0.4);
+    --ui-text: #f4f5f7;
+    --ui-muted: #b9bec6;
+    --ui-faint: #9aa0a9;
+    --ui-accent: #00a4dc;
+    --ui-accent-ink: #3dbdf0;
+    --ui-on-accent: #03141c;
+    --ui-primary: #fff;
+    --ui-on-primary: #0b0c0e;
+    --ui-primary-hover: #dfe2e6;
+    --ui-tonal: rgba(255, 255, 255, 0.12);
+    --ui-tonal-hover: rgba(255, 255, 255, 0.2);
+    --ui-glass: rgba(18, 20, 23, 0.66);
+    --ui-glass-strong: rgba(16, 18, 21, 0.86);
+    --ui-glass-line: rgba(255, 255, 255, 0.09);
+    --ui-glass-rim: rgba(255, 255, 255, 0.16);
+    --ui-skeleton: rgba(255, 255, 255, 0.06);
+    --ui-skeleton-shine: rgba(255, 255, 255, 0.07);
+}
+
+// Light
+[data-theme="light"] {
+    --ui-ground: #f7f8fa;
+    --ui-surface: #fff;
+    --ui-raised: #eceef2;
+    --ui-hover: rgba(12, 14, 18, 0.05);
+    --ui-pressed: rgba(12, 14, 18, 0.09);
+    --ui-selected: rgba(12, 14, 18, 0.08);
+    --ui-line: rgba(12, 14, 18, 0.1);
+    --ui-control-line: rgba(12, 14, 18, 0.5);
+    --ui-text: #101216;
+    --ui-muted: #4b515c;
+    --ui-faint: #5f6672;
+    --ui-accent: #0077b6;
+    --ui-accent-ink: #00679e;
+    --ui-on-accent: #fff;
+    --ui-primary: #111317;
+    --ui-on-primary: #fff;
+    --ui-primary-hover: #2a2d33;
+    --ui-tonal: rgba(12, 14, 18, 0.07);
+    --ui-tonal-hover: rgba(12, 14, 18, 0.12);
+    --ui-glass: rgba(250, 251, 252, 0.74);
+    --ui-glass-strong: rgba(250, 251, 252, 0.9);
+    --ui-glass-line: rgba(12, 14, 18, 0.08);
+    --ui-glass-rim: rgba(255, 255, 255, 0.9);
+    --ui-skeleton: rgba(12, 14, 18, 0.06);
+    --ui-skeleton-shine: rgba(255, 255, 255, 0.6);
+    --ui-star: #b7860b;
+    --ui-positive: #1f7a4c;
+    --ui-negative: #c4242a;
+    --ui-shadow-float: 0 24px 60px -20px rgba(16, 24, 40, 0.28), 0 8px 20px -10px rgba(16, 24, 40, 0.18);
+    --ui-shadow-lift: 0 18px 36px -16px rgba(16, 24, 40, 0.35);
+}
+
+// Artwork areas (heroes, the player) stay dark in every theme: white text over a dark scrim reads on any picture
+.ui-onArt {
+    --ui-text: #fff;
+    --ui-muted: rgba(255, 255, 255, 0.82);
+    --ui-faint: rgba(255, 255, 255, 0.7);
+    --ui-primary: #fff;
+    --ui-on-primary: #0b0c0e;
+    --ui-primary-hover: #dfe2e6;
+    --ui-tonal: rgba(255, 255, 255, 0.16);
+    --ui-tonal-hover: rgba(255, 255, 255, 0.26);
+    --ui-hover: rgba(255, 255, 255, 0.1);
+    --ui-line: rgba(255, 255, 255, 0.14);
+    --ui-glass: rgba(18, 20, 23, 0.5);
+    --ui-glass-line: rgba(255, 255, 255, 0.14);
+
+    color: var(--ui-text);
+}

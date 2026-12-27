@@ -1,0 +1,800 @@
+@use "./mixins" as *;
+
+.uiDetails {
+    padding-bottom: calc(env(safe-area-inset-bottom) + 120px);
+}
+
+// ---------------------------------------------------------------- Hero
+
+.uiDetailsHero {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    min-height: clamp(480px, 72vh, 780px);
+    width: calc(100% + var(--ui-shell-left));
+    flex-direction: column;
+    justify-content: flex-end;
+    margin-top: calc(-1 * var(--ui-topbar-total, var(--ui-topbar-height)));
+    margin-left: calc(-1 * var(--ui-shell-left));
+    padding: calc(var(--ui-topbar-height) + 40px) var(--ui-gutter) clamp(40px, 7vh, 72px) calc(var(--ui-shell-left) + var(--ui-gutter));
+    overflow: hidden;
+    isolation: isolate;
+
+    @media (max-width: 799px) {
+        min-height: clamp(520px, 82vh, 700px);
+        padding-bottom: 28px;
+    }
+}
+
+[data-theme="light"] .uiDetailsHero {
+    width: 100%;
+    margin-left: 0;
+    padding-left: var(--ui-gutter);
+    padding-bottom: clamp(44px, 8vh, 80px);
+}
+
+.uiDetailsHero-stage {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: #07080a;
+}
+
+.uiDetailsHero-art {
+    position: absolute;
+    inset: 0;
+    background: transparent;
+
+    img {
+        object-position: center 20%;
+        animation: ui-settle 1.6s var(--ui-ease-out) both;
+    }
+}
+
+@keyframes ui-settle {
+    from {
+        transform: scale(1.06);
+    }
+
+    to {
+        transform: scale(1);
+    }
+}
+
+// With no backdrop, the poster blurred large is the ground behind the text
+.uiDetailsHero-art-blurred img {
+    filter: blur(48px) saturate(140%) brightness(0.7);
+    transform: scale(1.3) !important;
+    animation: none;
+}
+
+// Previous, cover, text over actions, next. Everything stands on the same foot, so the arrows keep their height whatever the text is.
+.uiDetailsHero-content {
+    --ui-cover-width: clamp(150px, 16vw, 240px);
+
+    display: grid;
+    align-items: end;
+    grid-template-areas:
+        "previous cover text next"
+        "previous cover actions next";
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    // The room a tall cover leaves goes above the text
+    grid-template-rows: 1fr auto;
+    row-gap: 14px;
+
+    @media (max-width: 599px) {
+        --ui-cover-width: 96px;
+
+        grid-template-areas:
+            "previous cover text next"
+            "actions actions actions actions";
+    }
+}
+
+.uiDetailsHero-actions {
+    grid-area: actions;
+}
+
+// Previous and next, in the middle of the cover's height
+.uiStepper {
+    display: grid;
+    height: calc(var(--ui-cover-width) * 1.5);
+    align-items: center;
+}
+
+.uiStepper-previous {
+    grid-area: previous;
+    margin-right: clamp(10px, 2vw, 28px);
+}
+
+.uiStepper-next {
+    grid-area: next;
+    margin-left: clamp(10px, 2vw, 28px);
+}
+
+@media (max-width: 599px) {
+    // Close to the edge of the screen: the room is for the cover and the name
+    .uiStepper-previous {
+        margin-left: -8px;
+    }
+
+    .uiStepper-next {
+        margin-right: -8px;
+    }
+
+    // An episode has no cover on a phone: its arrows stand on the picture, clear of the title
+    .uiDetailsHero-episode .uiStepper {
+        position: absolute;
+        top: clamp(150px, 26vh, 230px);
+        height: auto;
+        margin: 0;
+    }
+
+    .uiDetailsHero-episode .uiStepper-previous {
+        left: 8px;
+    }
+
+    .uiDetailsHero-episode .uiStepper-next {
+        right: 8px;
+    }
+}
+
+.uiDetailsHero-poster {
+    position: relative;
+    width: var(--ui-cover-width);
+    aspect-ratio: 2 / 3;
+    grid-area: cover;
+    margin-right: clamp(14px, 3vw, 44px);
+    flex-shrink: 0;
+    overflow: hidden;
+    border-radius: var(--ui-radius-panel);
+    box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+
+    .uiArtwork {
+        position: absolute;
+        inset: 0;
+    }
+
+    @media (max-width: 599px) {
+        display: none;
+    }
+}
+
+// A season always shows its cover, also on a phone
+.uiDetailsHero-cover {
+    @media (max-width: 599px) {
+        display: block;
+    }
+}
+
+.uiDetailsHero-text {
+    display: flex;
+    grid-area: text;
+    min-width: 0;
+    max-width: min(760px, 100%);
+    flex-direction: column;
+    gap: 14px;
+}
+
+.uiDetailsHero-title {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0;
+    font-weight: inherit;
+}
+
+.uiDetailsHero-seriesLink {
+    border-radius: 8px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.uiDetailsHero-seasonLink {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    border-radius: 8px;
+    color: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: rgba(255, 255, 255, 0.4);
+    text-underline-offset: 4px;
+
+    &:hover {
+        text-decoration-color: currentcolor;
+    }
+}
+
+.uiTitleLogo-small {
+    max-height: clamp(48px, 9vh, 96px);
+    max-width: min(320px, 70%);
+
+    &.uiTitleText {
+        max-width: none;
+        font-size: clamp(1.15rem, 2vw, 1.6rem);
+        font-weight: 700;
+        letter-spacing: -0.015em;
+        opacity: 0.88;
+    }
+}
+
+.uiDetailsHero-subtitle {
+    color: #fff;
+    font-size: clamp(1.5rem, 2.8vw, 2.4rem);
+    font-weight: 750;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+    text-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+}
+
+// Beside the cover of a season on a phone the facts take several lines: spaces part them, for a line would begin with a dot
+.uiSeasonPage .uiDetailsHero .uiMeta {
+    @media (max-width: 599px) {
+        gap: 4px 14px;
+
+        .uiMeta-part::before {
+            display: none;
+        }
+    }
+}
+
+.uiDetailsHero-tagline {
+    margin: 0;
+    color: var(--ui-muted);
+    font-size: 1.05rem;
+    font-weight: 500;
+}
+
+.uiDetailsHero-next {
+    margin: 4px 0 0;
+    color: var(--ui-text);
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.uiDetails-actions {
+    margin-top: 10px;
+
+    // Phones: the icons stand at the far right of Play. Without room for all of them they go below it together, from the left.
+    @media (max-width: 599px) {
+        justify-content: space-between;
+        gap: 10px 8px;
+
+        > .uiPlayButton,
+        > .uiPlayGroup {
+            max-width: 100%;
+        }
+
+        // The trailer comes last
+        > .uiActionButton {
+            order: 1;
+        }
+    }
+}
+
+.uiDetails-marks {
+    display: flex;
+    flex-shrink: 0;
+    gap: 8px;
+
+    @media (max-width: 599px) {
+        gap: 6px;
+    }
+}
+
+// ---------------------------------------------------------------- Body
+
+.uiDetails-body {
+    display: grid;
+    gap: 28px clamp(32px, 5vw, 80px);
+    grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr);
+    padding: 32px var(--ui-gutter) 0;
+
+    @media (max-width: 899px) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.uiDetails-about:empty {
+    display: none;
+}
+
+// Nothing to read beside the facts: they take the full width, from the left
+.uiDetails-body:has(> .uiDetails-about:empty) {
+    grid-template-columns: minmax(0, 1fr);
+
+    .uiFacts {
+        max-width: 960px;
+    }
+}
+
+.uiDetails-about {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.uiDetails-overview {
+    max-width: 72ch;
+    margin: 0;
+    color: var(--ui-text);
+    font-size: 1.05rem;
+    line-height: 1.65;
+}
+
+// Facts: a compact grid of label and value (house rule R25)
+.uiFacts {
+    display: grid;
+    align-content: start;
+    gap: 18px 28px;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    margin: 0;
+}
+
+.uiFacts-item {
+    min-width: 0;
+
+    dt {
+        margin-bottom: 4px;
+        color: var(--ui-muted);
+        font-size: 0.82rem;
+        font-weight: 600;
+    }
+
+    dd {
+        margin: 0;
+        color: var(--ui-text);
+        font-size: 0.95rem;
+        line-height: 1.45;
+    }
+}
+
+.uiLink {
+    border-radius: 4px;
+    color: inherit;
+    text-decoration: none;
+    text-decoration-color: var(--ui-faint);
+
+    &:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+}
+
+// ---------------------------------------------------------------- Track pickers
+
+.uiTrackPicker {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    max-width: 760px;
+}
+
+.uiSelectField {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.uiSelectField-label {
+    color: var(--ui-muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.uiSelectField-control {
+    position: relative;
+    display: flex;
+
+    select {
+        width: 100%;
+        min-height: 44px;
+        padding: 0 40px 0 14px;
+        overflow: hidden;
+        border: 0;
+        border-radius: 12px;
+        appearance: none;
+        background: var(--ui-surface);
+        box-shadow: inset 0 0 0 1px var(--ui-control-line);
+        color: var(--ui-text);
+        cursor: pointer;
+        font: inherit;
+        font-size: 0.92rem;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        transition: box-shadow var(--ui-dur-2) var(--ui-ease-out), background-color var(--ui-dur-2) var(--ui-ease-out);
+
+        &:hover {
+            background: var(--ui-raised);
+        }
+
+        &:focus-visible {
+            outline: none;
+            box-shadow: inset 0 0 0 2px var(--ui-accent);
+        }
+    }
+
+    option {
+        background: var(--ui-surface);
+        color: var(--ui-text);
+    }
+}
+
+.uiSelectField-chevron {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    color: var(--ui-muted);
+    pointer-events: none;
+    transform: translateY(-50%);
+}
+
+// ---------------------------------------------------------------- Sections
+
+.uiDetails-section {
+    margin-top: 48px;
+}
+
+.uiDetails-sectionHeader {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    margin-bottom: 16px;
+    padding: 0 var(--ui-gutter);
+}
+
+.uiDetails-grid {
+    padding: 0 var(--ui-gutter);
+}
+
+.uiDetails .uiRow {
+    margin-top: 48px;
+}
+
+// ---------------------------------------------------------------- Episodes
+
+.uiEpisodes {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0 calc(var(--ui-gutter) - 12px);
+    list-style: none;
+}
+
+.uiEpisode {
+    position: relative;
+    display: grid;
+    align-items: center;
+    gap: 20px;
+    grid-template-columns: clamp(160px, 18vw, 260px) minmax(0, 1fr) auto;
+    padding: 12px;
+    border-radius: var(--ui-radius-panel);
+    transition: background-color var(--ui-dur-2) var(--ui-ease-out);
+
+    &:hover {
+        background: var(--ui-hover);
+    }
+
+    @media (max-width: 599px) {
+        align-items: start;
+        gap: 12px;
+        grid-template-columns: 132px minmax(0, 1fr) auto;
+    }
+}
+
+.uiEpisode-current {
+    background: var(--ui-selected);
+
+    &:hover {
+        background: var(--ui-selected);
+    }
+}
+// The row is one link; the play and more buttons sit above it
+.uiEpisode-link {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+
+    &:focus-visible {
+        outline-offset: -2px;
+    }
+}
+
+.uiEpisode-still {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: var(--ui-radius-media);
+    box-shadow: inset 0 0 0 1px var(--ui-line);
+
+    .uiArtwork {
+        position: absolute;
+        inset: 0;
+    }
+}
+
+.uiEpisode-play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: inline-grid;
+    width: 46px;
+    height: 46px;
+    margin: -23px 0 0 -23px;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.92);
+    color: #0b0c0e;
+    cursor: pointer;
+    opacity: 0;
+    transform: scale(0.85);
+    transition: opacity var(--ui-dur-2) var(--ui-ease-out), transform var(--ui-dur-3) var(--ui-ease-spring);
+
+    svg {
+        font-size: 1.8rem;
+    }
+
+    .uiEpisode:hover &,
+    &:focus-visible {
+        opacity: 1;
+        transform: none;
+    }
+
+    @media (hover: none) {
+        opacity: 0.92;
+        transform: scale(0.8);
+    }
+}
+
+.uiEpisode-text {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 4px;
+    pointer-events: none;
+}
+
+.uiEpisode-titleRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+}
+
+.uiEpisode-title {
+    margin: 0;
+    color: var(--ui-text);
+    font-size: 1rem;
+    font-weight: 650;
+    line-height: 1.35;
+}
+
+.uiEpisode-number {
+    margin-right: 6px;
+    color: var(--ui-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.uiEpisode-meta {
+    color: var(--ui-muted);
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.uiEpisode-overview {
+    display: -webkit-box;
+    max-width: 90ch;
+    margin: 2px 0 0;
+    overflow: hidden;
+    color: var(--ui-muted);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+
+    @media (max-width: 599px) {
+        display: none;
+    }
+}
+
+.uiEpisode-actions {
+    display: flex;
+
+    @media (max-width: 599px) {
+        flex-direction: column;
+    }
+}
+
+.uiEpisode-more {
+    position: relative;
+    display: inline-grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ui-muted);
+    cursor: pointer;
+    transition: background-color var(--ui-dur-2) var(--ui-ease-out), color var(--ui-dur-2) var(--ui-ease-out);
+
+    &:hover {
+        background: var(--ui-tonal);
+        color: var(--ui-text);
+    }
+}
+
+// After the hover colour, to keep it
+.uiEpisode-more.uiWatched-on {
+    color: var(--ui-accent-ink);
+}
+
+.uiEpisode-selected,
+.uiEpisode-selected:hover {
+    background: var(--ui-selected);
+}
+
+// While selecting, a tap anywhere on a row selects it: its buttons step aside
+.uiEpisodes-selecting .uiEpisode {
+    .uiEpisode-play,
+    .uiEpisode-actions {
+        visibility: hidden;
+    }
+}
+
+.uiEpisode > .uiSelectBox {
+    top: 14px;
+    left: 14px;
+}
+
+// Scenes are buttons that look like cards
+.uiScene {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    text-align: left;
+
+    &:hover .uiCard-frame {
+        transform: translateY(-4px) scale(1.025);
+    }
+
+    &:focus-visible {
+        outline: none;
+
+        .uiCard-frame {
+            box-shadow: var(--ui-focus);
+        }
+    }
+}
+
+// Person ---------------------------------------------------------------------------------------------------------
+.uiPerson-header {
+    display: grid;
+    align-items: start;
+    gap: clamp(24px, 3.5vw, 56px);
+    grid-template-columns: clamp(180px, 20vw, 280px) minmax(0, 1fr);
+    padding: clamp(16px, 3vw, 40px) var(--ui-gutter) 8px;
+
+    @media (max-width: 599px) {
+        gap: 20px;
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.uiPerson-portrait {
+    position: relative;
+    display: grid;
+    overflow: hidden;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    place-items: center;
+    border-radius: var(--ui-radius-panel);
+    background: var(--ui-raised);
+    box-shadow: var(--ui-shadow-lift);
+
+    .uiArtwork {
+        position: absolute;
+        inset: 0;
+    }
+
+    @media (max-width: 599px) {
+        width: 46%;
+        max-width: 200px;
+    }
+}
+
+.uiPerson-portraitIcon {
+    color: var(--ui-faint);
+    font-size: 5rem !important;
+}
+
+.uiPerson-text {
+    display: grid;
+    min-width: 0;
+    align-content: start;
+    gap: 20px;
+}
+
+.uiPerson-name {
+    margin: 0;
+    color: var(--ui-text);
+    font-size: clamp(2.1rem, 4.4vw, 3.6rem);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.02;
+}
+
+.uiPerson-facts {
+    max-width: 720px;
+}
+
+.uiPerson-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.uiPerson-text > * {
+    min-width: 0;
+}
+
+.uiPerson-overview {
+    width: 100%;
+    max-width: 72ch;
+
+    .uiDetails-overview {
+        margin: 0;
+    }
+}
+
+.uiPerson-overview-clamped {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+}
+
+.uiTextButton {
+    margin-top: 8px;
+    padding: 4px 0;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--ui-accent-ink);
+    cursor: pointer;
+    font: inherit;
+    font-weight: 650;
+
+    &:hover {
+        text-decoration: underline;
+    }
+
+    &:focus-visible {
+        @include focus-ring;
+    }
+}
+
+.uiPerson-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin: 0;
+    color: var(--ui-muted);
+    font-weight: 600;
+}
+
+.uiPerson .uiRow:first-of-type {
+    margin-top: 40px;
+}

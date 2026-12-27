@@ -1,0 +1,35 @@
+// Shared mixins for the modern app. Import with @use; they emit no CSS on their own.
+
+// Glass surface: translucent fill, blur and a lit top edge. Solid where the browser cannot blur.
+@mixin glass($strength: normal) {
+    @if $strength == strong {
+        background: var(--ui-glass-strong);
+    }
+
+    @else {
+        background: var(--ui-glass);
+    }
+
+    @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+        backdrop-filter: blur(var(--ui-blur)) saturate(var(--ui-saturate));
+    }
+
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+        background: var(--ui-surface);
+    }
+}
+
+@mixin glass-rim {
+    box-shadow: inset 0 1px 0 0 var(--ui-glass-rim), inset 0 0 0 1px var(--ui-glass-line);
+}
+
+@mixin focus-ring {
+    outline: none;
+    box-shadow: var(--ui-focus);
+}
+
+@mixin reduced-motion {
+    @media (prefers-reduced-motion: reduce) {
+        @content;
+    }
+}
