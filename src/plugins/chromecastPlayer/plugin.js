@@ -618,12 +618,23 @@ class ChromecastPlayer {
         this.isLocalPlayer = false;
         this.lastPlayerData = {};
 
-        new CastSenderApi().load().then(() => {
-            Events.on(ServerConnections, 'localusersignedin', () => {
-                initializeChromecast.call(this);
-            });
+        // The sender script arrives late, often after the sign-in, so listen for that from the start
+        let isScriptLoaded = false;
+        let isSignedIn = false;
 
-            if (ServerConnections.currentUserId) {
+        Events.on(ServerConnections, 'localusersignedin', () => {
+            isSignedIn = true;
+            if (isScriptLoaded) {
+                initializeChromecast.call(this);
+            }
+        });
+        Events.on(ServerConnections, 'localusersignedout', () => {
+            isSignedIn = false;
+        });
+
+        new CastSenderApi().load().then(() => {
+            isScriptLoaded = true;
+            if (isSignedIn) {
                 initializeChromecast.call(this);
             }
         });
