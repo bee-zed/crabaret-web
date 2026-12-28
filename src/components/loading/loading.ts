@@ -43,10 +43,21 @@ export function show(host?: Element) {
 
 export function hide() {
     cover?.remove();
+    for (const elem of document.querySelectorAll('.loadingForm')) elem.classList.remove('loadingForm');
+}
+
+/**
+ * For the first load of a form that is drawn before its values are there: the form stays unseen, with the circle in
+ * its place, until hide() is called.
+ */
+export function showInPlaceOfForm(page: Element) {
+    page.classList.add('loadingForm');
+    show();
 }
 
 const loading = {
     show,
+    showInPlaceOfForm,
     hide
 };
 

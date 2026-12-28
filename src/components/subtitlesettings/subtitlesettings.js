@@ -49,8 +49,15 @@ function toggleBitmapSubtitleAspectModeField(view) {
     fieldBitmapSubtitleAspectMode.classList.toggle('hide', !renderPgsVisible || !renderPgsEnabled);
 }
 
+/** A failed load must not leave the circle there for good */
+function showLoadError(error) {
+    console.error('[subtitleSettings] could not load', error);
+    loading.hide();
+    toast(globalize.translate('ErrorDefault'));
+}
+
 function loadForm(context, user, userSettings, appearanceSettings, apiClient) {
-    apiClient.getCultures().then(function (allCultures) {
+    return apiClient.getCultures().then(function (allCultures) {
         if (appHost.supports(AppFeature.SubtitleBurnIn) && user.Policy.EnableVideoPlaybackTranscoding) {
             context.querySelector('.fldBurnIn').classList.remove('hide');
         }
@@ -285,21 +292,22 @@ export class SubtitleSettings {
         const self = this;
         const context = self.options.element;
 
-        loading.show();
+        if (self.dataLoaded) loading.show();
+        else loading.showInPlaceOfForm(context);
 
         const userId = self.options.userId;
         const apiClient = ServerConnections.getApiClient(self.options.serverId);
         const userSettings = self.options.userSettings;
 
-        apiClient.getUser(userId).then(function (user) {
-            userSettings.setUserInfo(userId, apiClient).then(function () {
+        apiClient.getUser(userId)
+            .then(user => userSettings.setUserInfo(userId, apiClient).then(function () {
                 self.dataLoaded = true;
 
                 const appearanceSettings = userSettings.getSubtitleAppearanceSettings(self.options.appearanceKey);
 
-                loadForm(context, user, userSettings, appearanceSettings, apiClient);
-            });
-        });
+                return loadForm(context, user, userSettings, appearanceSettings, apiClient);
+            }))
+            .catch(showLoadError);
     }
 
     submit() {

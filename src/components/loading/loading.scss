@@ -307,6 +307,11 @@
     }
 }
 
+/* Its values are not there yet, and the circle would lie over them */
+.loadingForm form {
+    visibility: hidden;
+}
+
 .loadingCover-window {
     position: fixed;
     bottom: 0;

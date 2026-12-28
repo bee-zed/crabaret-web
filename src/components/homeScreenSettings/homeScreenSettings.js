@@ -413,6 +413,13 @@ function renderPerLibrarySettings(context, user, userViews, userSettings) {
     elem.innerHTML = html;
 }
 
+/** A failed load must not leave the circle there for good */
+function showLoadError(error) {
+    console.error('[homeScreenSettings] could not load', error);
+    loading.hide();
+    toast(globalize.translate('ErrorDefault'));
+}
+
 function loadForm(context, user, userSettings, apiClient) {
     context.querySelector('.chkHidePlayedFromLatest').checked = user.Configuration.HidePlayedInLatest || false;
 
@@ -429,7 +436,7 @@ function loadForm(context, user, userSettings, apiClient) {
         ));
     const promise2 = getUserViewApi(api).getGroupingOptions({ userId: user.Id }).then(({ data }) => data);
 
-    Promise.all([promise1, promise2]).then(responses => {
+    return Promise.all([promise1, promise2]).then(responses => {
         renderViewOrder(context, user, responses[0]);
 
         renderPerLibrarySettings(context, user, responses[0].Items, userSettings);
@@ -619,23 +626,26 @@ class HomeScreenSettings {
         const self = this;
         const context = self.options.element;
 
-        loading.show();
+        if (self.dataLoaded) loading.show();
+        else loading.showInPlaceOfForm(context);
 
         const userId = self.options.userId;
         const apiClient = ServerConnections.getApiClient(self.options.serverId);
         const userSettings = self.options.userSettings;
 
-        apiClient.getUser(userId).then(user => {
-            userSettings.setUserInfo(userId, apiClient).then(() => {
+        apiClient.getUser(userId)
+            .then(user => userSettings.setUserInfo(userId, apiClient).then(() => {
                 self.dataLoaded = true;
 
-                loadForm(context, user, userSettings, apiClient);
+                const formLoaded = loadForm(context, user, userSettings, apiClient);
 
                 if (autoFocus) {
                     focusManager.autoFocus(context);
                 }
-            });
-        });
+
+                return formLoaded;
+            }))
+            .catch(showLoadError);
     }
 
     submit() {

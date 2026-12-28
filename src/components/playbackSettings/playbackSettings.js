@@ -203,6 +203,13 @@ function showHideQualityFields(context, user, apiClient) {
     });
 }
 
+/** A failed load must not leave the circle there for good */
+function showLoadError(error) {
+    console.error('[playbackSettings] could not load', error);
+    loading.hide();
+    toast(globalize.translate('ErrorDefault'));
+}
+
 function loadForm(context, user, userSettings, systemInfo, apiClient) {
     const loggedInUserId = apiClient.getCurrentUserId();
     const userId = user.Id;
@@ -408,21 +415,21 @@ class PlaybackSettings {
         const self = this;
         const context = self.options.element;
 
-        loading.show();
+        if (self.dataLoaded) loading.show();
+        else loading.showInPlaceOfForm(context);
 
         const userId = self.options.userId;
         const apiClient = ServerConnections.getApiClient(self.options.serverId);
         const userSettings = self.options.userSettings;
 
-        apiClient.getUser(userId).then(user => {
-            apiClient.getSystemInfo().then(systemInfo => {
-                userSettings.setUserInfo(userId, apiClient).then(() => {
+        apiClient.getUser(userId)
+            .then(user => apiClient.getSystemInfo()
+                .then(systemInfo => userSettings.setUserInfo(userId, apiClient).then(() => {
                     self.dataLoaded = true;
 
                     loadForm(context, user, userSettings, systemInfo, apiClient);
-                });
-            });
-        });
+                })))
+            .catch(showLoadError);
     }
 
     submit() {
