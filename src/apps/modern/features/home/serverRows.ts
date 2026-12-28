@@ -34,3 +34,9 @@ export const readRows = (answer: unknown): ServerRow[] => {
         return [ { id: row.Id, kind: String(row.Kind), title: row.Title, items, more: readMore(row.More) } ];
     });
 };
+
+/** The server's rows that Home draws */
+export const chooseRows = (rows: ServerRow[]) => rows.filter(row => (
+    // Home has its own row of favourites, higher up
+    row.kind !== 'Favourites'
+));

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { readRows } from './serverRows';
+import { chooseRows, readRows } from './serverRows';
 
 const row = (more: unknown = null) => ({
     Id: 'genre-comedy', Kind: 'Genre', Title: 'More Comedy', Subject: 'Comedy', Items: [ { Id: 'a' } ], More: more
@@ -26,5 +26,16 @@ describe('readRows', () => {
 
     it.each([ null, undefined, 'x', [], {}, { Years: 1990 } ])('gives no list to link to for %j', more => {
         expect(readRows({ Rows: [ row(more) ] })[0].more).toBeNull();
+    });
+});
+
+const serverRow = (kind: string, ...ids: string[]) => ({
+    id: kind, kind, title: kind, items: ids.map(Id => ({ Id })), more: null
+});
+
+describe('chooseRows', () => {
+    it('leaves out the favourites, which Home shows itself', () => {
+        const rows = [ serverRow('TopUnseen', 'a'), serverRow('Favourites', 'b') ];
+        expect(chooseRows(rows).map(r => r.kind)).toEqual([ 'TopUnseen' ]);
     });
 });

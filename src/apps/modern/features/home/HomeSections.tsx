@@ -25,6 +25,7 @@ import { ServerConnections } from 'lib/jellyfin-apiclient';
 import { currentSettings as userSettings } from 'scripts/settings/userSettings';
 import { toIsoDateOnlyString } from 'utils/date';
 
+import { chooseRows } from './serverRows';
 import { useBecauseYouWatched } from './useBecauseYouWatched';
 import { useServerRows } from './useServerRows';
 
@@ -243,7 +244,7 @@ const ServerRows: FC = () => {
     return (
         // eslint-disable-next-line react/jsx-no-useless-fragment -- a component cannot return a bare list with these types
         <>
-            {rows.map(row => (
+            {chooseRows(rows).map(row => (
                 <MediaRow key={row.id} title={row.title} items={row.items} shape='poster' />
             ))}
         </>
