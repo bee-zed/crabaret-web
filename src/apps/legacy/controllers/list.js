@@ -448,6 +448,9 @@ function bindAll(elems, eventName, fn) {
 
 class ItemsView {
     constructor(view, params) {
+        // Home's own "Next Up" heading, and an address typed by hand, name no server: it is the one in use
+        params.serverId ||= ServerConnections.currentApiClient()?.serverId();
+
         const query = {
             StartIndex: 0,
             Limit: undefined
