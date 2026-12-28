@@ -266,14 +266,48 @@
     }
 }
 
+/* Lies over its host without moving anything and without catching clicks */
+.loadingCover {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+
+    /* A page whose content is out of the flow can have no height of its own */
+    min-height: max(100%, 70vh);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    pointer-events: none;
+    z-index: 1000;
+}
+
 .docspinner {
-    margin-top: -5vh;
-    margin-left: -5vh;
     width: 10vh;
     height: 10vh;
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    z-index: 9999999;
+    flex: none;
     contain: layout style size;
+
+    /* Stays in the middle of what is in view when the page is long and scrolled */
+    position: sticky;
+    top: 45vh;
+    margin-top: 30vh;
+}
+
+/* A dialog has its own size; the circle sits in its middle */
+.loadingCover-dialog {
+    bottom: 0;
+    min-height: 0;
+    justify-content: center;
+
+    .docspinner {
+        position: relative;
+        top: 0;
+        margin-top: 0;
+    }
+}
+
+.loadingCover-window {
+    position: fixed;
+    bottom: 0;
 }

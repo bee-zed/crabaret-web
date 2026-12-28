@@ -1,30 +1,48 @@
 import './loading.scss';
 
-let loader: HTMLDivElement | undefined;
+/**
+ * The circle for the screens made of HTML strings (React screens render LoadingComponent in the part that loads).
+ * It never covers the window: it lies over the open dialog, or else over the page's own area beside the sidebar and
+ * under the top bar. It is placed inside that element, so it goes when the element goes.
+ */
 
-function createLoader(): HTMLDivElement {
+/** A dialog the circle can lie in. A menu is not one: it is on its way out when its entry starts to load. */
+const OPEN_DIALOG = '.dialogContainer > .dialog.opened:not(.hide, .actionSheet)';
+
+let cover: HTMLDivElement | undefined;
+
+function createCover(): HTMLDivElement {
     const elem = document.createElement('div');
     elem.setAttribute('dir', 'ltr');
-    elem.classList.add('docspinner');
-    elem.classList.add('mdl-spinner');
+    elem.classList.add('docspinner', 'mdl-spinner', 'mdlSpinnerActive');
 
     elem.innerHTML = '<div class="mdl-spinner__layer mdl-spinner__layer-1"><div class="mdl-spinner__circle-clipper mdl-spinner__left"><div class="mdl-spinner__circle mdl-spinner__circleLeft"></div></div><div class="mdl-spinner__circle-clipper mdl-spinner__right"><div class="mdl-spinner__circle mdl-spinner__circleRight"></div></div></div><div class="mdl-spinner__layer mdl-spinner__layer-2"><div class="mdl-spinner__circle-clipper mdl-spinner__left"><div class="mdl-spinner__circle mdl-spinner__circleLeft"></div></div><div class="mdl-spinner__circle-clipper mdl-spinner__right"><div class="mdl-spinner__circle mdl-spinner__circleRight"></div></div></div><div class="mdl-spinner__layer mdl-spinner__layer-3"><div class="mdl-spinner__circle-clipper mdl-spinner__left"><div class="mdl-spinner__circle mdl-spinner__circleLeft"></div></div><div class="mdl-spinner__circle-clipper mdl-spinner__right"><div class="mdl-spinner__circle mdl-spinner__circleRight"></div></div></div><div class="mdl-spinner__layer mdl-spinner__layer-4"><div class="mdl-spinner__circle-clipper mdl-spinner__left"><div class="mdl-spinner__circle mdl-spinner__circleLeft"></div></div><div class="mdl-spinner__circle-clipper mdl-spinner__right"><div class="mdl-spinner__circle mdl-spinner__circleRight"></div></div></div>';
 
-    document.body.appendChild(elem);
-    return elem;
+    const wrapper = document.createElement('div');
+    wrapper.classList.add('loadingCover');
+    wrapper.appendChild(elem);
+    return wrapper;
 }
 
-export function show() {
-    if (!loader) {
-        loader = createLoader();
-    }
-    loader.classList.add('mdlSpinnerActive');
+/** The legacy layout has no element for the page's area alone; there it is the body */
+function findHost(): Element {
+    return Array.from(document.querySelectorAll(OPEN_DIALOG)).pop()
+        ?? document.querySelector('.uiShell-main')
+        ?? document.body;
+}
+
+/** Shows the circle over one element, by default the open dialog or the page's area */
+export function show(host?: Element) {
+    // Some callers pass this function on, and it is then called with an answer instead of an element
+    const target = host instanceof Element ? host : findHost();
+    cover ??= createCover();
+    cover.classList.toggle('loadingCover-window', target === document.body);
+    cover.classList.toggle('loadingCover-dialog', target.classList.contains('dialog'));
+    if (cover.parentNode !== target) target.appendChild(cover);
 }
 
 export function hide() {
-    if (loader) {
-        loader.classList.remove('mdlSpinnerActive');
-    }
+    cover?.remove();
 }
 
 const loading = {
