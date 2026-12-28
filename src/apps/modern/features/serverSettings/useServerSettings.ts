@@ -11,7 +11,10 @@ export interface ServerFolder {
     id?: string
     name: string
     kind: 'movies' | 'tvshows'
+    /** The first folder */
     path: string
+    /** All folders, the first one first. Missing on servers from before a library could have several. */
+    paths?: string[]
     items?: number
 }
 
