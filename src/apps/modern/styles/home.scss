@@ -58,6 +58,11 @@
     img {
         object-position: center 22%;
         transform-origin: 62% 40%;
+
+        // The general rule for reduced motion only cuts animations short, which would leave the picture zoomed in
+        @include reduced-motion {
+            animation: none !important;
+        }
     }
 }
 
