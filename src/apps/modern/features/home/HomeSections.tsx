@@ -25,7 +25,7 @@ import { ServerConnections } from 'lib/jellyfin-apiclient';
 import { currentSettings as userSettings } from 'scripts/settings/userSettings';
 import { toIsoDateOnlyString } from 'utils/date';
 
-import { chooseRows, getMoreAddress } from './serverRows';
+import { getMoreAddress, placeRows } from './serverRows';
 import { useBecauseYouWatched } from './useBecauseYouWatched';
 import { useServerRows } from './useServerRows';
 
@@ -236,17 +236,14 @@ const GenreRows: FC = () => {
 
 /** The rows the server proposes. Where it proposes none, the genres take their place. */
 const ServerRows: FC = () => {
-    const { rows, isAnswered } = useServerRows();
-    const because = useBecauseYouWatched();
+    const placed = placeRows(useServerRows(), useBecauseYouWatched());
 
-    if (!isAnswered) return null;
-    if (!rows.length) return <GenreRows />;
-    // A row must not be drawn and then turn out to repeat one that arrives after it
-    if (!because.isAnswered) return null;
+    if (placed.state === 'genres') return <GenreRows />;
 
     return (
+        // eslint-disable-next-line react/jsx-no-useless-fragment -- a component cannot return a bare list with these types
         <>
-            {chooseRows(rows, because.rows).map(row => (
+            {placed.state === 'rows' && placed.rows.map(row => (
                 <MediaRow key={row.id} title={row.title} moreTo={getMoreAddress(row)} items={row.items} shape='poster' />
             ))}
         </>

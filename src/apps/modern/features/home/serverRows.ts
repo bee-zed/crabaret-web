@@ -46,6 +46,24 @@ export const chooseRows = (rows: ServerRow[], because: { items: BaseItemDto[] }[
     ));
 };
 
+/** Nothing yet, the app's own genre rows, or the server's rows */
+export type Placed = { state: 'wait' | 'genres' } | { state: 'rows', rows: ServerRow[] };
+
+/**
+ * What stands where the server's rows go: nothing yet, the app's own genre rows because the server proposes none,
+ * or the server's. `because` are the "Because you watched" rows above them.
+ */
+export const placeRows = (
+    server: { rows: ServerRow[], isAnswered: boolean },
+    because: { rows?: { items: BaseItemDto[] }[], isAnswered: boolean }
+): Placed => {
+    if (!server.isAnswered) return { state: 'wait' };
+    if (!server.rows.length) return { state: 'genres' };
+    // A row must not be drawn and then turn out to repeat one that arrives after it
+    if (!because.isAnswered) return { state: 'wait' };
+    return { state: 'rows', rows: chooseRows(server.rows, because.rows) };
+};
+
 /** The page that lists a row's query: routes/homerow.tsx */
 const MORE_PATH = '/homerow';
 

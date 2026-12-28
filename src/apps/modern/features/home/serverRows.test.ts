@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { chooseRows, getMoreAddress, readMoreAddress, readRows } from './serverRows';
+import { chooseRows, getMoreAddress, placeRows, readMoreAddress, readRows } from './serverRows';
 
 const row = (more: unknown = null) => ({
     Id: 'genre-comedy', Kind: 'Genre', Title: 'More Comedy', Subject: 'Comedy', Items: [ { Id: 'a' } ], More: more
@@ -67,5 +67,28 @@ describe('the address of a whole row', () => {
 
     it.each([ '', 'title=x', 'page=abc' ])('asks for nothing with "%s"', search => {
         expect(readMoreAddress(new URLSearchParams(search))).toMatchObject({ query: null, page: 1 });
+    });
+});
+
+describe('placeRows', () => {
+    const rows = [ serverRow('TopUnseen', 'a') ];
+    const answered = { rows: [], isAnswered: true };
+    const waiting = { isAnswered: false };
+
+    it('draws nothing until the server has answered, so that no genre rows appear and then vanish', () => {
+        expect(placeRows({ rows: [], isAnswered: false }, answered)).toEqual({ state: 'wait' });
+    });
+
+    it('draws the genre rows when the server proposes none, whatever "Because you watched" is doing', () => {
+        expect(placeRows({ rows: [], isAnswered: true }, waiting)).toEqual({ state: 'genres' });
+    });
+
+    it('waits for "Because you watched" before drawing rows that may repeat it', () => {
+        expect(placeRows({ rows, isAnswered: true }, waiting)).toEqual({ state: 'wait' });
+        expect(placeRows({ rows, isAnswered: true }, answered)).toEqual({ state: 'rows', rows });
+    });
+
+    it('draws no genre rows when all the server gives is left out', () => {
+        expect(placeRows({ rows: [ serverRow('Favourites', 'a') ], isAnswered: true }, answered)).toEqual({ state: 'rows', rows: [] });
     });
 });
