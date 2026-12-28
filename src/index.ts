@@ -43,6 +43,7 @@ import '@/components/playback/playerSelectionMenu';
 import '@/components/themeMediaPlayer';
 import '@/scripts/mouseManager';
 import '@/scripts/screensavermanager';
+import { watchSignIn } from '@/scripts/signedOutElsewhere';
 
 // Import site styles
 import '@/styles/site.scss';
@@ -130,6 +131,9 @@ build: ${__JF_BUILD_VERSION__}`);
 
     // Start server notifications
     initializeServerConnections();
+
+    // Go to the sign-in page when the sign-in is ended from elsewhere
+    watchSignIn();
 
     // Render the app
     await renderApp();
