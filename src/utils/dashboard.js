@@ -178,7 +178,11 @@ export function alert(options) {
         baseAlert({
             title: options.title || globalize.translate('HeaderAlert'),
             text: options.message
-        }).then(options.callback || function () { /* no-op */ });
+        }).then(
+            options.callback || function () { /* no-op */ },
+            // Closed by Back and not by its button: the callback is for the button
+            function () { /* no-op */ }
+        );
     }
 }
 
