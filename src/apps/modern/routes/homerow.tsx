@@ -20,6 +20,8 @@ import type { LibraryViewSettings } from 'types/library';
 import { LibraryTab } from 'types/libraryTab';
 
 import 'apps/modern/styles/media.scss';
+// The first card lines up with the page's edge, as in a library also when this page is the first one opened
+import 'elements/emby-scroller/emby-scroller.scss';
 
 const CONTENT = { viewType: LibraryTab.Mixed };
 
@@ -95,7 +97,8 @@ const RowList: FC = () => {
     return (
         <Page
             id='homeRowPage'
-            title={title || undefined}
+            // An address typed without one must not show the last page's
+            title={title || globalize.translate('MessageNothingHere')}
             className='mainAnimatedPage libraryPage noSecondaryNavPage'
         >
             <Toolbar variant='dense' className='uiLibraryToolbar padded-left padded-right'>
