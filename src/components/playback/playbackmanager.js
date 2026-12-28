@@ -115,6 +115,9 @@ function reportPlayback(playbackManagerInstance, state, player, reportPlaylist, 
     // Notify that report has been sent
     reportPlaybackPromise.then(() => {
         Events.trigger(playbackManagerInstance, 'reportplayback', [true]);
+    }, error => {
+        // The server may be away, or this sign-in ended; the video is not stopped by a report that did not arrive
+        console.warn('[playbackmanager] could not report the playback', error);
     });
 }
 
