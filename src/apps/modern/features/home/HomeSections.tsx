@@ -25,7 +25,7 @@ import { ServerConnections } from 'lib/jellyfin-apiclient';
 import { currentSettings as userSettings } from 'scripts/settings/userSettings';
 import { toIsoDateOnlyString } from 'utils/date';
 
-import { chooseRows } from './serverRows';
+import { chooseRows, getMoreAddress } from './serverRows';
 import { useBecauseYouWatched } from './useBecauseYouWatched';
 import { useServerRows } from './useServerRows';
 
@@ -247,7 +247,7 @@ const ServerRows: FC = () => {
     return (
         <>
             {chooseRows(rows, because.rows).map(row => (
-                <MediaRow key={row.id} title={row.title} items={row.items} shape='poster' />
+                <MediaRow key={row.id} title={row.title} moreTo={getMoreAddress(row)} items={row.items} shape='poster' />
             ))}
         </>
     );

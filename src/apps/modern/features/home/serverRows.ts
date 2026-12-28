@@ -45,3 +45,28 @@ export const chooseRows = (rows: ServerRow[], because: { items: BaseItemDto[] }[
         && !row.items.every(item => above.has(item.Id))
     ));
 };
+
+/** The page that lists a row's query: routes/homerow.tsx */
+const MORE_PATH = '/homerow';
+
+/** What the page sets itself, or what an address must not choose: whose list is read, and with what key */
+const OWN_PARAMS = [ 'title', 'page', 'userid', 'apikey', 'api_key', 'startindex', 'limit', 'fields', 'imagetypelimit', 'enableimagetypes' ];
+
+/** Where the heading of a row leads: the list that holds the query, so that reload and a copied address show it */
+export const getMoreAddress = ({ title, more }: ServerRow) => (
+    more ? `${MORE_PATH}?${new URLSearchParams({ ...more, title }).toString()}` : undefined
+);
+
+/** The other way round. An address that asks for nothing gives no query. */
+export const readMoreAddress = (params: URLSearchParams) => {
+    const query: Record<string, string> = {};
+    params.forEach((value, key) => {
+        if (!OWN_PARAMS.includes(key.toLowerCase())) query[key] = value;
+    });
+    const page = params.get('page') ?? '';
+    return {
+        title: params.get('title') ?? '',
+        query: Object.keys(query).length ? query : null,
+        page: /^[1-9]\d{0,5}$/.test(page) ? Number(page) : 1
+    };
+};
