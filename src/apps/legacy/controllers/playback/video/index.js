@@ -6,6 +6,7 @@ import { PluginType } from 'constants/pluginType';
 import { TICKS_PER_MINUTE, TICKS_PER_SECOND } from 'constants/time';
 import { EventType } from 'constants/eventType';
 
+import { ignoreClosed } from 'components/actionSheet/closed';
 import { playbackManager } from 'components/playback/playbackmanager';
 import browser from 'scripts/browser';
 import dom from 'utils/dom';
@@ -975,7 +976,7 @@ export default function (view) {
                     stats: true,
                     suboffset: showSubOffset,
                     onOption: onSettingsOption
-                }).finally(() => {
+                }).catch(ignoreClosed).finally(() => {
                     resetIdle();
                 });
 
@@ -1048,7 +1049,7 @@ export default function (view) {
                 if (index !== currentIndex) {
                     playbackManager.setAudioStreamIndex(index, player);
                 }
-            }).finally(() => {
+            }).catch(ignoreClosed).finally(() => {
                 resetIdle();
             });
 
@@ -1096,6 +1097,7 @@ export default function (view) {
                 }
             }
         })
+            .catch(ignoreClosed)
             .finally(() => {
                 resetIdle();
             });
@@ -1175,7 +1177,7 @@ export default function (view) {
                 }
 
                 toggleSubtitleSync();
-            }).finally(() => {
+            }).catch(ignoreClosed).finally(() => {
                 resetIdle();
             });
 

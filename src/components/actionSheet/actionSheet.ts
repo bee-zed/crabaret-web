@@ -8,6 +8,7 @@ import './actionSheet.scss';
 import 'material-design-icons-iconfont';
 import '../../styles/scrollstyles.scss';
 import '../../components/listview/listview.scss';
+import { CLOSED_MESSAGE } from './closed';
 
 interface OptionItem {
     asideText?: string;
@@ -366,7 +367,7 @@ export function show(options: Options) {
 
                     resolve(selectedId);
                 } else {
-                    reject(new Error('ActionSheet closed without resolving'));
+                    reject(new Error(CLOSED_MESSAGE));
                 }
             }
         });
