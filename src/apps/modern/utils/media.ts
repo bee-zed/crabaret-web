@@ -3,6 +3,7 @@ import type { BaseItemDto } from '@jellyfin/sdk/lib/generated-client/models/base
 import { BaseItemKind } from '@jellyfin/sdk/lib/generated-client/models/base-item-kind';
 import { ImageType } from '@jellyfin/sdk/lib/generated-client/models/image-type';
 
+import loading from 'components/loading/loading';
 import { playbackManager } from 'components/playback/playbackmanager';
 import { appRouter } from 'components/router/appRouter';
 import globalize from 'lib/globalize';
@@ -143,7 +144,9 @@ export interface PlayOptions {
 }
 
 /** Plays an item through the app's playback manager (the same path the legacy screens use). */
-export const playItem = (item: BaseItemDto, options: PlayOptions = {}) => {
+export const playItem = (item: BaseItemDto, options: PlayOptions = {}, button?: HTMLButtonElement) => {
+    // Until the player is there, the circle of the loading belongs to the button that was pressed
+    const release = button && loading.showInPressed(button);
     playbackManager.play({
         items: [ item ],
         startPositionTicks: options.resume ? (item.UserData?.PlaybackPositionTicks ?? 0) : 0,
@@ -152,7 +155,7 @@ export const playItem = (item: BaseItemDto, options: PlayOptions = {}) => {
         subtitleStreamIndex: options.subtitleStreamIndex ?? undefined
     }).catch((err: unknown) => {
         console.error('[modern] failed to play item', err);
-    });
+    }).finally(release);
 };
 
 export const canPlay = (item?: BaseItemDto) => !!item && playbackManager.canPlay(item);

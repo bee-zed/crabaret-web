@@ -10,6 +10,7 @@ import './loading.scss';
 const OPEN_DIALOG = '.dialogContainer > .dialog.opened:not(.hide, .actionSheet)';
 
 let cover: HTMLDivElement | undefined;
+let pressed: HTMLButtonElement | undefined;
 
 function createCover(): HTMLDivElement {
     const elem = document.createElement('div');
@@ -27,6 +28,7 @@ function createCover(): HTMLDivElement {
 /** The legacy layout has no element for the page's area alone; there it is the body */
 function findHost(): Element {
     return Array.from(document.querySelectorAll(OPEN_DIALOG)).pop()
+        ?? (pressed?.isConnected && !pressed.closest('.hide') ? pressed : undefined)
         ?? document.querySelector('.uiShell-main')
         ?? document.body;
 }
@@ -54,6 +56,19 @@ export function hide() {
 }
 
 /**
+ * For work that a button started and that asks for the circle somewhere inside itself: while the button is there, the
+ * circle that would lie over the page is in the button. Call the returned function when the work has ended.
+ */
+export function showInPressed(button: HTMLButtonElement): () => void {
+    pressed = button;
+    show();
+    return () => {
+        if (pressed === button) pressed = undefined;
+        if (cover?.parentElement === button) hide();
+    };
+}
+
+/**
  * For the first load of a form that is drawn before its values are there: the form stays unseen, with the circle in
  * its place, until hide() is called.
  */
@@ -64,6 +79,7 @@ export function showInPlaceOfForm(page: Element) {
 
 const loading = {
     show,
+    showInPressed,
     showInPlaceOfForm,
     hide
 };

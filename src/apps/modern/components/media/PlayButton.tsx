@@ -37,7 +37,7 @@ const PlayButton: FC<PlayButtonProps> = ({ item, playable = item, options, size 
         <button
             type='button'
             className={classNames('uiPlayButton', `uiPlayButton-${size}`, { 'uiPlayButton-split': withRestart && resume }, className)}
-            onClick={() => playItem(playable, { ...options, resume })}
+            onClick={e => playItem(playable, { ...options, resume }, e.currentTarget)}
             aria-label={detail ? `${label}, ${detail}` : label}
         >
             <PlayArrowRounded className='uiPlayButton-icon' />
@@ -63,7 +63,7 @@ const PlayButton: FC<PlayButtonProps> = ({ item, playable = item, options, size 
                 <button
                     type='button'
                     className='uiPlayButton-restart'
-                    onClick={() => playItem(playable, { ...options, resume: false })}
+                    onClick={e => playItem(playable, { ...options, resume: false }, e.currentTarget)}
                     aria-label={restartLabel}
                 >
                     <ReplayRounded />
