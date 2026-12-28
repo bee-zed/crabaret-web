@@ -17,6 +17,7 @@ import focusManager from '../focusManager';
 import qualityoptions from '../qualityOptions';
 import globalize from '../../lib/globalize';
 import loading from '../loading/loading';
+import { showLoadError } from '../loading/loadError';
 import Events from '../../utils/events.ts';
 import toast from '../toast/toast';
 import template from './playbackSettings.template.html';
@@ -201,13 +202,6 @@ function showHideQualityFields(context, user, apiClient) {
             }
         }
     });
-}
-
-/** A failed load must not leave the circle there for good */
-function showLoadError(error) {
-    console.error('[playbackSettings] could not load', error);
-    loading.hide();
-    toast(globalize.translate('ErrorDefault'));
 }
 
 function loadForm(context, user, userSettings, systemInfo, apiClient) {

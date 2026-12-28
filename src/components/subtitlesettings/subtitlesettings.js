@@ -6,6 +6,7 @@ import appSettings from '../../scripts/settings/appSettings';
 import focusManager from '../focusManager';
 import layoutManager from '../layoutManager';
 import loading from '../loading/loading';
+import { showLoadError } from '../loading/loadError';
 import subtitleAppearanceHelper from './subtitleappearancehelper';
 import settingsHelper from '../settingshelper';
 import dom from '../../utils/dom';
@@ -47,13 +48,6 @@ function toggleBitmapSubtitleAspectModeField(view) {
     const renderPgsVisible = !fieldRenderPgs.classList.contains('hide');
 
     fieldBitmapSubtitleAspectMode.classList.toggle('hide', !renderPgsVisible || !renderPgsEnabled);
-}
-
-/** A failed load must not leave the circle there for good */
-function showLoadError(error) {
-    console.error('[subtitleSettings] could not load', error);
-    loading.hide();
-    toast(globalize.translate('ErrorDefault'));
 }
 
 function loadForm(context, user, userSettings, appearanceSettings, apiClient) {

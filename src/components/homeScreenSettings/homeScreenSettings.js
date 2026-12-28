@@ -9,6 +9,7 @@ import layoutManager from '../layoutManager';
 import focusManager from '../focusManager';
 import globalize from '../../lib/globalize';
 import loading from '../loading/loading';
+import { showLoadError } from '../loading/loadError';
 import Events from '../../utils/events.ts';
 import homeSections from '../homesections/homesections';
 import dom from '../../utils/dom';
@@ -411,13 +412,6 @@ function renderPerLibrarySettings(context, user, userViews, userSettings) {
     }
 
     elem.innerHTML = html;
-}
-
-/** A failed load must not leave the circle there for good */
-function showLoadError(error) {
-    console.error('[homeScreenSettings] could not load', error);
-    loading.hide();
-    toast(globalize.translate('ErrorDefault'));
 }
 
 function loadForm(context, user, userSettings, apiClient) {

@@ -2,8 +2,8 @@ import { AppFeature } from 'constants/appFeature';
 import { queryClient } from 'utils/query/queryClient';
 
 import dialogHelper from '../dialogHelper/dialogHelper';
-import toast from '../toast/toast';
 import loading from '../loading/loading';
+import { showLoadError } from '../loading/loadError';
 import dom from '../../utils/dom';
 import layoutManager from '../layoutManager';
 import focusManager from '../focusManager';
@@ -51,12 +51,6 @@ function addListeners(container, className, eventName, fn) {
             fn.call(elem, e);
         }
     });
-}
-
-function showLoadError(error) {
-    console.error('[imageEditor] could not load the images', error);
-    loading.hide();
-    toast(globalize.translate('ErrorDefault'));
 }
 
 function reloadItem(page, item, apiClient, focusContext) {
