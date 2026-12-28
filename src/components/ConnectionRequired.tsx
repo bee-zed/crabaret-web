@@ -6,6 +6,7 @@ import { ConnectionState, ServerConnections } from 'lib/jellyfin-apiclient';
 
 import ConnectionErrorPage from './ConnectionErrorPage';
 import Loading from './loading/LoadingComponent';
+import { useApi } from 'hooks/useApi';
 
 enum AccessLevel {
     /** Requires a user with administrator access */
@@ -60,6 +61,7 @@ const ConnectionRequired: FunctionComponent<ConnectionRequiredProps> = ({
 }) => {
     const navigate = useNavigate();
     const location = useLocation();
+    const { user: signedInUser } = useApi();
 
     const [ errorState, setErrorState ] = useState<ConnectionState>();
     const [ isLoading, setIsLoading ] = useState(true);
@@ -226,7 +228,8 @@ const ConnectionRequired: FunctionComponent<ConnectionRequiredProps> = ({
     }
 
     if (isLoading) {
-        return <Loading />;
+        // Without a user there is no sidebar or top bar yet
+        return <Loading isWholeWindow={!signedInUser} />;
     }
 
     return <Outlet />;
