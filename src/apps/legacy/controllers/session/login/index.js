@@ -37,7 +37,8 @@ domPurify.setConfig({
 const enableFocusTransform = !browser.slow && !browser.edge;
 
 async function authenticateUserByName(page, serverId, url, username, password) {
-    loading.show();
+    // In the Sign In button, if that is what was pressed
+    loading.show(page.querySelector('.manualLoginForm:not(.hide) .button-submit') ?? undefined);
     try {
         const api = ServerConnections.getApi(serverId);
         const { data: result } = await getAuthenticationApi(api).authenticateUserByName({
@@ -336,7 +337,7 @@ export default function (view, params) {
         const submit = view.querySelector('.newAccountForm .button-submit');
         submit.disabled = true;
         showNewAccountError('');
-        loading.show();
+        loading.show(submit);
         try {
             const url = ServerConnections.getApi(params.serverid).getUri(isSetUp ? '/Crabaret/SetUp' : '/Crabaret/SignUp');
             const response = await fetch(url, {
@@ -429,7 +430,8 @@ export default function (view, params) {
     });
 
     view.addEventListener('viewshow', function () {
-        loading.show();
+        // Where the people will be listed, below the heading
+        loading.show(view.querySelector('#divUsers'));
         libraryMenu.setTransparentMenu(true);
         hideNewAccount();
 

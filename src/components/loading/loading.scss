@@ -337,6 +337,22 @@
     }
 }
 
+/* In a part of a page, which has no size until it is filled */
+.loadingCover-part {
+    position: static;
+    width: 100%;
+    min-height: 0;
+    padding: 1em 0;
+
+    .docspinner {
+        position: relative;
+        top: 0;
+        width: 3em;
+        height: 3em;
+        margin-top: 0;
+    }
+}
+
 .loadingCover-window {
     position: fixed;
     bottom: 0;

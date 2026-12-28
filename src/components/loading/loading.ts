@@ -40,6 +40,8 @@ export function show(host?: Element) {
     cover.classList.toggle('loadingCover-dialog', !!target.closest('.dialog'));
     // On a button the circle takes the label's place, and a second click does nothing
     cover.classList.toggle('loadingCover-button', target instanceof HTMLButtonElement);
+    // Any other element is a part of a page, which the circle makes room in
+    cover.classList.toggle('loadingCover-part', !target.matches('button, body, .uiShell-main') && !target.closest('.dialog'));
     if (cover.parentNode !== target) cover.parentElement?.classList.remove('loadingButton');
     if (target instanceof HTMLButtonElement) target.classList.add('loadingButton');
     if (cover.parentNode !== target) target.appendChild(cover);
