@@ -61,13 +61,15 @@
     }
 }
 
+// perspective() changes nothing to look at, but makes the transform a 3D one. With a flat scale Firefox sets the
+// picture's edges on whole pixels anew in every frame, and the slow zoom trembles.
 @keyframes ui-push-in {
     from {
-        transform: scale(1.02);
+        transform: perspective(1000px) scale(1.02);
     }
 
     to {
-        transform: scale(1.12);
+        transform: perspective(1000px) scale(1.12);
     }
 }
 
