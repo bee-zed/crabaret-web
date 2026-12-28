@@ -41,6 +41,8 @@ import { getSmallerVersion, setSmallerVersion } from 'utils/smallerVersion';
 import { chooseTrack, getNextTrack, getTrackChoices, settleWishes } from 'utils/trackChoice';
 import { bindSkipSegment } from './skipsegment.ts';
 import { getUnplayableSound } from './unplayableSound';
+import { askPastSkippedSounds } from './skippedSounds';
+import browser from '../../scripts/browser';
 import * as bitrateTest from 'utils/bitrateTest';
 
 const UNLIMITED_ITEMS = -1;
@@ -519,8 +521,18 @@ async function getPlaybackInfo(player, apiClient, item, deviceProfile, mediaSour
 
     const ask = async dto => (await getMediaInfoApi(api).getPostedPlaybackInfo({ itemId: itemId, playbackInfoDto: dto })).data;
 
+    // Firefox may be refused a sound it would play: see skippedSounds
+    const askForFilm = async () => {
+        const answer = await ask(query);
+        const again = askPastSkippedSounds(browser, query, answer);
+        if (!again) return answer;
+
+        const second = await ask(again);
+        return second.ErrorCode ? answer : second;
+    };
+
     const smaller = options.isPlayback && item.MediaType === 'Video' ? getSmallerVersion() : 0;
-    if (!smaller) return ask(query);
+    if (!smaller) return askForFilm();
 
     // The server makes a smaller version only when the film itself is refused
     const result = await ask({ ...query, MaxStreamingBitrate: smaller, EnableDirectPlay: false, EnableDirectStream: false });
@@ -528,7 +540,7 @@ async function getPlaybackInfo(player, apiClient, item, deviceProfile, mediaSour
 
     setSmallerVersion(0);
     toast(globalize.translate(result.ErrorCode === 'RateLimitExceeded' ? 'SmallerVersionBusy' : 'SmallerVersionFailed'));
-    return ask(query);
+    return askForFilm();
 }
 
 function getOptimalMediaSource(apiClient, item, versions) {
