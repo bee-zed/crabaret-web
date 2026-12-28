@@ -322,7 +322,11 @@ export default class ConnectionManager {
                 serverId: serverInfo.Id
             };
 
+            // Requests under way are refused once the server has ended the session; that is not news here
+            apiClient.isSigningOut = true;
+
             const onLogout = () => {
+                apiClient.isSigningOut = false;
                 events.trigger(self, 'localusersignedout', [logoutInfo]);
             };
 

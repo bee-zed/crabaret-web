@@ -48,7 +48,8 @@ async function leave(apiClient: ApiClient) {
 
 async function check(apiClient: ApiClient | undefined) {
     const token = apiClient?.accessToken();
-    if (!apiClient || !token || isChecking) return;
+    const isSigningOut = (apiClient as (ApiClient & { isSigningOut?: boolean }) | undefined)?.isSigningOut;
+    if (!apiClient || !token || isSigningOut || isChecking) return;
 
     isChecking = true;
     try {
@@ -57,7 +58,8 @@ async function check(apiClient: ApiClient | undefined) {
             cache: 'no-store'
         });
         // The person may have signed out or in again here meanwhile
-        if (response.status === HTTP_UNAUTHORIZED && apiClient.accessToken() === token) await leave(apiClient);
+        if (response.status === HTTP_UNAUTHORIZED && apiClient.accessToken() === token
+            && !(apiClient as ApiClient & { isSigningOut?: boolean }).isSigningOut) await leave(apiClient);
     } catch (error) {
         // No answer says nothing about the sign-in
         console.warn('[signedOutElsewhere] could not ask the server', error);
