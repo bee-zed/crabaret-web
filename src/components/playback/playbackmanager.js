@@ -675,6 +675,8 @@ function showPlaybackInfoErrorMessage(instance, errorCode, text) {
     alert({
         text: text || globalize.translate(errorCode),
         title: globalize.translate('HeaderPlaybackError')
+    }).catch(() => {
+        // A dialog closed by Back and not by its button rejects, without a reason. The message was only to be read.
     });
 }
 
