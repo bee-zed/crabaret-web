@@ -9,6 +9,22 @@ function page(): HTMLButtonElement {
     return document.querySelector('button')!;
 }
 
+describe('the circle before a dialog', () => {
+    afterEach(() => {
+        loading.hide();
+        document.body.innerHTML = '';
+    });
+
+    it('stands where the dialog will, not over the page\'s area', () => {
+        page();
+        loading.showWhereDialogOpens();
+        expect(coverHost()).toBe(document.body);
+        expect(document.querySelector('.loadingCover')?.classList.contains('loadingCover-next')).toBe(true);
+        loading.show();
+        expect(document.querySelector('.loadingCover')?.classList.contains('loadingCover-next')).toBe(false);
+    });
+});
+
 describe('the circle for work a button started', () => {
     afterEach(() => {
         loading.hide();

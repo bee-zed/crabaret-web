@@ -33,11 +33,26 @@ function findHost(): Element {
         ?? document.body;
 }
 
+/**
+ * For what has to be read before a dialog can open: the circle stands where the dialog will, in the middle of the
+ * window, and lies over nothing else. The legacy layout keeps its circle as it was.
+ */
+export function showWhereDialogOpens() {
+    const hasShell = !!document.querySelector('.uiShell-main');
+    if (!hasShell || document.querySelector(OPEN_DIALOG)) {
+        show();
+        return;
+    }
+    show(document.body);
+    cover!.classList.replace('loadingCover-window', 'loadingCover-next');
+}
+
 /** Shows the circle over one element, or in a button; by default over the open dialog or the page's area */
 export function show(host?: Element) {
     // Some callers pass this function on, and it is then called with an answer instead of an element
     const target = host instanceof Element ? host : findHost();
     cover ??= createCover();
+    cover.classList.remove('loadingCover-next');
     cover.classList.toggle('loadingCover-window', target === document.body);
     cover.classList.toggle('loadingCover-dialog', !!target.closest('.dialog'));
     // On a button the circle takes the label's place, and a second click does nothing
@@ -80,6 +95,7 @@ export function showInPlaceOfForm(page: Element) {
 const loading = {
     show,
     showInPressed,
+    showWhereDialogOpens,
     showInPlaceOfForm,
     hide
 };

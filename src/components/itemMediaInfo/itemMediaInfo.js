@@ -257,7 +257,7 @@ function loadMediaInfo(itemId, serverId) {
 }
 
 export function show(itemId, serverId) {
-    loading.show();
+    loading.showWhereDialogOpens();
     return loadMediaInfo(itemId, serverId).catch(error => {
         showLoadError(error);
         return Promise.reject(error);

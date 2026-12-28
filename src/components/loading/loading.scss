@@ -356,6 +356,24 @@
     }
 }
 
+/* Where a dialog is about to open: no larger than the circle itself */
+.loadingCover-next {
+    position: fixed;
+    top: calc(50% - 1.5em);
+    right: auto;
+    left: calc(50% - 1.5em);
+    width: 3em;
+    min-height: 0;
+
+    .docspinner {
+        position: relative;
+        top: 0;
+        width: 3em;
+        height: 3em;
+        margin-top: 0;
+    }
+}
+
 .loadingCover-window {
     position: fixed;
     bottom: 0;

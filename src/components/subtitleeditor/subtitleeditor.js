@@ -465,7 +465,7 @@ async function showEditorInternal(itemId, serverId) {
 }
 
 function showEditor(itemId, serverId) {
-    loading.show();
+    loading.showWhereDialogOpens();
 
     return showEditorInternal(itemId, serverId).catch(error => {
         // Without a reason the dialog was only closed, with nothing changed

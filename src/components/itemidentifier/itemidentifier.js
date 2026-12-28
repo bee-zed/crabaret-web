@@ -35,9 +35,9 @@ let currentSearchResult;
 const LONGEST_WAIT = 60000;
 
 /** Shows that something is going on, but never without end */
-async function withLoading(request) {
+async function withLoading(request, showCircle = loading.show) {
     let timer;
-    loading.show();
+    showCircle();
     try {
         return await Promise.race([
             request,
@@ -382,7 +382,7 @@ async function showEditor(itemId) {
     const api = ServerConnections.getApi(currentServerId);
     let item;
     try {
-        ({ data: item } = await withLoading(getLibraryApi(api).getItem({ itemId })));
+        ({ data: item } = await withLoading(getLibraryApi(api).getItem({ itemId }), loading.showWhereDialogOpens));
     } catch (e) {
         toast(getReason(e));
         currentReject();
