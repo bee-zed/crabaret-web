@@ -2,6 +2,7 @@ import { AppFeature } from 'constants/appFeature';
 import { queryClient } from 'utils/query/queryClient';
 
 import dialogHelper from '../dialogHelper/dialogHelper';
+import toast from '../toast/toast';
 import loading from '../loading/loading';
 import dom from '../../utils/dom';
 import layoutManager from '../layoutManager';
@@ -52,10 +53,17 @@ function addListeners(container, className, eventName, fn) {
     });
 }
 
+function showLoadError(error) {
+    console.error('[imageEditor] could not load the images', error);
+    loading.hide();
+    toast(globalize.translate('ErrorDefault'));
+}
+
 function reloadItem(page, item, apiClient, focusContext) {
     currentItem = item;
 
-    apiClient.getRemoteImageProviders(getBaseRemoteOptions()).then(function (providers) {
+    // A server without image search answers with an error; the images the item has are still to be shown
+    apiClient.getRemoteImageProviders(getBaseRemoteOptions()).catch(() => []).then(function (providers) {
         const btnBrowseAllImages = page.querySelectorAll('.btnBrowseAllImages');
         for (let i = 0, length = btnBrowseAllImages.length; i < length; i++) {
             if (providers.length) {
@@ -65,7 +73,7 @@ function reloadItem(page, item, apiClient, focusContext) {
             }
         }
 
-        apiClient.getItemImageInfos(currentItem.Id).then(function (imageInfos) {
+        return apiClient.getItemImageInfos(currentItem.Id).then(function (imageInfos) {
             renderStandardImages(page, apiClient, item, imageInfos, providers);
             renderBackdrops(page, apiClient, item, imageInfos, providers);
             loading.hide();
@@ -74,7 +82,7 @@ function reloadItem(page, item, apiClient, focusContext) {
                 focusManager.autoFocus((focusContext || page));
             }
         });
-    });
+    }).catch(showLoadError);
 }
 
 function getImageUrl(item, apiClient, type, index, options) {
@@ -449,6 +457,9 @@ function showEditor(options, resolve, reject) {
         dlg.querySelector('.btnCancel').addEventListener('click', function () {
             dialogHelper.close(dlg);
         });
+    }).catch(function (error) {
+        showLoadError(error);
+        reject(error);
     });
 }
 
