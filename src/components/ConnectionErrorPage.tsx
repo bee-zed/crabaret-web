@@ -21,6 +21,10 @@ const ConnectionErrorPage: FC<ConnectionErrorPageProps> = ({
     const [ message, setMessage ] = useState<string>();
     const [ isConnectDisabled, setIsConnectDisabled ] = useState(false);
 
+    const onRetry = useCallback(() => {
+        window.location.reload();
+    }, []);
+
     const onForceConnect = useCallback(async () => {
         setIsConnectDisabled(true);
 
@@ -78,6 +82,13 @@ const ConnectionErrorPage: FC<ConnectionErrorPageProps> = ({
                     <p style={{ maxWidth: '80ch' }}>
                         {message}
                     </p>
+                )}
+
+                {state === ConnectionState.Unavailable && (
+                    // Everything is asked again, for the same address
+                    <LinkButton className='raised' onClick={onRetry}>
+                        {globalize.translate('Retry')}
+                    </LinkButton>
                 )}
 
                 {appHost.supports(AppFeature.MultiServer) && (
