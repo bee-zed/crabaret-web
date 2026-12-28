@@ -17,7 +17,7 @@ import focusManager from '../focusManager';
 import qualityoptions from '../qualityOptions';
 import globalize from '../../lib/globalize';
 import loading from '../loading/loading';
-import { showLoadError } from '../loading/loadError';
+import { allowSave, showLoadError } from '../loading/loadError';
 import Events from '../../utils/events.ts';
 import toast from '../toast/toast';
 import template from './playbackSettings.template.html';
@@ -409,6 +409,7 @@ class PlaybackSettings {
 
         if (self.dataLoaded) loading.show();
         else loading.showInPlaceOfForm(context);
+        allowSave(context, true);
 
         const userId = self.options.userId;
         const apiClient = ServerConnections.getApiClient(self.options.serverId);
@@ -421,7 +422,10 @@ class PlaybackSettings {
 
                     loadForm(context, user, userSettings, systemInfo, apiClient);
                 })))
-            .catch(showLoadError);
+            .catch(error => {
+                allowSave(context, false);
+                showLoadError(error);
+            });
     }
 
     submit() {

@@ -9,7 +9,7 @@ import layoutManager from '../layoutManager';
 import focusManager from '../focusManager';
 import globalize from '../../lib/globalize';
 import loading from '../loading/loading';
-import { showLoadError } from '../loading/loadError';
+import { allowSave, showLoadError } from '../loading/loadError';
 import Events from '../../utils/events.ts';
 import homeSections from '../homesections/homesections';
 import dom from '../../utils/dom';
@@ -620,6 +620,7 @@ class HomeScreenSettings {
 
         if (self.dataLoaded) loading.show();
         else loading.showInPlaceOfForm(context);
+        allowSave(context, true);
 
         const userId = self.options.userId;
         const apiClient = ServerConnections.getApiClient(self.options.serverId);
@@ -637,7 +638,10 @@ class HomeScreenSettings {
 
                 return formLoaded;
             }))
-            .catch(showLoadError);
+            .catch(error => {
+                allowSave(context, false);
+                showLoadError(error);
+            });
     }
 
     submit() {

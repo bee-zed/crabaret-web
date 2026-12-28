@@ -6,7 +6,7 @@ import appSettings from '../../scripts/settings/appSettings';
 import focusManager from '../focusManager';
 import layoutManager from '../layoutManager';
 import loading from '../loading/loading';
-import { showLoadError } from '../loading/loadError';
+import { allowSave, showLoadError } from '../loading/loadError';
 import subtitleAppearanceHelper from './subtitleappearancehelper';
 import settingsHelper from '../settingshelper';
 import dom from '../../utils/dom';
@@ -286,6 +286,7 @@ export class SubtitleSettings {
 
         if (self.dataLoaded) loading.show();
         else loading.showInPlaceOfForm(context);
+        allowSave(context, true);
 
         const userId = self.options.userId;
         const apiClient = ServerConnections.getApiClient(self.options.serverId);
@@ -299,7 +300,10 @@ export class SubtitleSettings {
 
                 return loadForm(context, user, userSettings, appearanceSettings, apiClient);
             }))
-            .catch(showLoadError);
+            .catch(error => {
+                allowSave(context, false);
+                showLoadError(error);
+            });
     }
 
     submit() {

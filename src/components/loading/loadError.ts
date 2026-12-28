@@ -9,3 +9,8 @@ export function showLoadError(error: unknown) {
     loading.hide();
     toast(globalize.translate('ErrorDefault'));
 }
+
+/** A settings form that could not be filled shows values that are not the person's: saving them must not be possible */
+export function allowSave(context: Element, isAllowed: boolean) {
+    for (const button of context.querySelectorAll<HTMLButtonElement>('.btnSave')) button.disabled = !isAllowed;
+}
