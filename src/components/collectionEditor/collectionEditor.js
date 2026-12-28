@@ -29,7 +29,7 @@ import { queryClient } from 'utils/query/queryClient';
 let currentServerId;
 
 function onSubmit(e) {
-    loading.show();
+    loading.show(this.querySelector('[type=submit]') ?? undefined);
 
     const panel = dom.parentWithClass(this, 'dialog');
 

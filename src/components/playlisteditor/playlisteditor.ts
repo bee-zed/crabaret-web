@@ -51,7 +51,7 @@ function onSubmit(this: HTMLElement, e: Event) {
     if (panel) {
         const playlistId = panel.querySelector<HTMLSelectElement>('#selectPlaylistToAddTo')?.value;
 
-        loading.show();
+        loading.show(panel.querySelector<HTMLElement>('[type=submit]') ?? undefined);
 
         if (playlistId) {
             userSettings.set('playlisteditor-lastplaylistid', playlistId);
