@@ -210,6 +210,12 @@ html.modernShell {
         }
     }
 
+    // A form that could not be filled says so, and its buttons look as unusable as they are
+    .formDialog .emby-button:disabled {
+        opacity: 0.45;
+        cursor: default;
+    }
+
     a[data-role="button"],
     .fab,
     .raised {

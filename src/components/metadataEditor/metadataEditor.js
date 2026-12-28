@@ -1042,8 +1042,26 @@ function fillMetadataSettings(context, item, lockedFields) {
     container.innerHTML = html;
 }
 
+/** Says why the form stayed empty. Nothing was filled in, so there is nothing to save */
+function setLoadError(context, error) {
+    context.querySelector('.editorLoadError')?.remove();
+    for (const button of context.querySelectorAll('.btnSave, .btnReset, .btnHeaderSave, .btnMore')) {
+        button.disabled = !!error;
+    }
+
+    if (!error) return;
+
+    const status = error.response?.status;
+    const message = document.createElement('p');
+    message.className = 'editorLoadError';
+    message.setAttribute('role', 'alert');
+    message.textContent = globalize.translate(status === 404 || status === 405 ? 'MetadataEditNotSupported' : 'ErrorDefault');
+    context.querySelector('.editMetadataForm').prepend(message);
+}
+
 function reload(context, itemId, serverId) {
     loading.show();
+    setLoadError(context);
 
     Promise.all([getItem(itemId, serverId), getEditorConfig(itemId, serverId)]).then(function (responses) {
         const item = responses[0];
@@ -1072,6 +1090,10 @@ function reload(context, itemId, serverId) {
         }
 
         loading.hide();
+    }).catch(function (error) {
+        console.error('[metadataEditor] could not load the item', error);
+        loading.hide();
+        setLoadError(context, error);
     });
 }
 
