@@ -1060,7 +1060,8 @@ function setLoadError(context, error) {
 }
 
 function reload(context, itemId, serverId) {
-    loading.show();
+    // The fields are empty until the item is here
+    loading.showInPlaceOfForm(context);
     setLoadError(context);
 
     Promise.all([getItem(itemId, serverId), getEditorConfig(itemId, serverId)]).then(function (responses) {
