@@ -97,7 +97,8 @@ function triggerChange(select) {
 }
 
 async function populateCollections(panel) {
-    loading.show();
+    // The dialog is not open yet; without the panel the circle would lie under it
+    loading.show(panel);
 
     const select = panel.querySelector('#selectCollectionToAddTo');
     panel.querySelector('.newCollectionInfo').classList.add('hide');

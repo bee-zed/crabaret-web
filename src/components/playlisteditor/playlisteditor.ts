@@ -188,7 +188,8 @@ function populatePlaylists(editorOptions: PlaylistEditorOptions, panel: DialogEl
         return Promise.reject(new Error('Playlist <select> element is missing'));
     }
 
-    loading.show();
+    // The dialog is not open yet; without the panel the circle would lie under it
+    loading.show(panel);
 
     panel.querySelector('.newPlaylistInfo')?.classList.add('hide');
 
