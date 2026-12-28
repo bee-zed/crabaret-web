@@ -12,7 +12,6 @@ import { ServerConnections } from '@/lib/jellyfin-apiclient';
 
 import { appHost } from '@/components/apphost';
 import autoFocuser from '@/components/autoFocuser';
-import loading from '@/components/loading/loading';
 import { pluginManager } from '@/components/pluginManager';
 import { appRouter } from '@/components/router/appRouter';
 import { AppFeature } from '@/constants/appFeature';
@@ -219,11 +218,7 @@ async function renderApp() {
         throw new Error('reactRoot element not found');
     }
 
-    // Remove the splash logo
-    container.innerHTML = '';
-
-    loading.show();
-
+    // The splash logo stays until React draws the first screen in its place
     root = createRoot(container);
     root.render(React.createElement(RootApp));
 }
@@ -231,7 +226,6 @@ async function renderApp() {
 init().catch(error => {
     console.error('Fatal error during initialization', error);
 
-    loading.hide();
     root?.unmount();
     root = undefined;
 
