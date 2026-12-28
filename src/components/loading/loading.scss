@@ -317,6 +317,9 @@
     position: relative;
     pointer-events: none;
 
+    // Words that are not in an element of their own cannot be hidden, only made clear
+    color: transparent !important;
+
     > :not(.loadingCover) {
         visibility: hidden;
     }
