@@ -171,7 +171,7 @@ const MoreRow: FC<{ view: BaseItemDto, shown: BaseItemDto[] }> = ({ view, shown 
 };
 
 const BecauseRows: FC = () => {
-    const rows = useBecauseYouWatched();
+    const { rows } = useBecauseYouWatched();
 
     return (
         // eslint-disable-next-line react/jsx-no-useless-fragment -- a component cannot return a bare list with these types
@@ -237,14 +237,16 @@ const GenreRows: FC = () => {
 /** The rows the server proposes. Where it proposes none, the genres take their place. */
 const ServerRows: FC = () => {
     const { rows, isAnswered } = useServerRows();
+    const because = useBecauseYouWatched();
 
     if (!isAnswered) return null;
     if (!rows.length) return <GenreRows />;
+    // A row must not be drawn and then turn out to repeat one that arrives after it
+    if (!because.isAnswered) return null;
 
     return (
-        // eslint-disable-next-line react/jsx-no-useless-fragment -- a component cannot return a bare list with these types
         <>
-            {chooseRows(rows).map(row => (
+            {chooseRows(rows, because.rows).map(row => (
                 <MediaRow key={row.id} title={row.title} items={row.items} shape='poster' />
             ))}
         </>

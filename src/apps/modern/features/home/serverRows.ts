@@ -35,8 +35,13 @@ export const readRows = (answer: unknown): ServerRow[] => {
     });
 };
 
-/** The server's rows that Home draws */
-export const chooseRows = (rows: ServerRow[]) => rows.filter(row => (
-    // Home has its own row of favourites, higher up
-    row.kind !== 'Favourites'
-));
+/** The server's rows that Home draws, `because` being the "Because you watched" rows above them */
+export const chooseRows = (rows: ServerRow[], because: { items: BaseItemDto[] }[] = []) => {
+    const above = new Set(because.flatMap(row => row.items.map(item => item.Id)));
+    return rows.filter(row => (
+        // Home has its own row of favourites, higher up
+        row.kind !== 'Favourites'
+        // A row with nothing new to the screen
+        && !row.items.every(item => above.has(item.Id))
+    ));
+};

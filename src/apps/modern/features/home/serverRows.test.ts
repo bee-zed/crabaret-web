@@ -38,4 +38,10 @@ describe('chooseRows', () => {
         const rows = [ serverRow('TopUnseen', 'a'), serverRow('Favourites', 'b') ];
         expect(chooseRows(rows).map(r => r.kind)).toEqual([ 'TopUnseen' ]);
     });
+
+    it('leaves out a row whose every title is in the "Because you watched" rows', () => {
+        const because = [ { items: [ { Id: 'a' }, { Id: 'b' } ] }, { items: [ { Id: 'c' } ] } ];
+        const rows = [ serverRow('Genre', 'a', 'c'), serverRow('Recent', 'a', 'd') ];
+        expect(chooseRows(rows, because).map(r => r.kind)).toEqual([ 'Recent' ]);
+    });
 });

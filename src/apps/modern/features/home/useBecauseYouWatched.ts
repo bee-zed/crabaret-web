@@ -116,21 +116,29 @@ const getRows = async (api: Api, userId: string, titles: Watched[], signal: Abor
     return [];
 };
 
-/** Up to two rows of titles like the ones watched last. Nothing for titles too little is known about. */
+/**
+ * Up to two rows of titles like the ones watched last. Nothing for titles too little is known about.
+ * `isAnswered` says that it is known which rows there are, or that there will be none.
+ */
 export const useBecauseYouWatched = () => {
     const { api, user } = useApi();
     // Asked again whenever something was watched; the rows below only when that changes the list
-    const { data: titles } = useQuery({
+    const watched = useQuery({
         queryKey: [ 'User', user?.Id, 'Items', 'HomeWatched' ],
         enabled: !!api && !!user?.Id,
         queryFn: ({ signal }) => getWatched(api!, user!.Id!, signal)
     });
-    const { data } = useQuery({
+    const titles = watched.data;
+    const rows = useQuery({
         queryKey: [ 'ui', 'User', user?.Id, 'HomeBecause', titles?.map(title => title.id) ],
         enabled: !!api && !!user?.Id && !!titles,
         staleTime: 5 * 60 * 1000,
         placeholderData: keepPreviousData,
         queryFn: ({ signal }) => getRows(api!, user!.Id!, titles!, signal)
     });
-    return data;
+    // Without the watched titles the rows are never asked for. The counts stay when a failed query is retried.
+    const isAnswered = titles ?
+        rows.data !== undefined || rows.errorUpdateCount > 0 :
+        watched.errorUpdateCount > 0;
+    return { rows: rows.data, isAnswered };
 };
