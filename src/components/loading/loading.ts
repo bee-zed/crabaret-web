@@ -31,17 +31,22 @@ function findHost(): Element {
         ?? document.body;
 }
 
-/** Shows the circle over one element, by default the open dialog or the page's area */
+/** Shows the circle over one element, or in a button; by default over the open dialog or the page's area */
 export function show(host?: Element) {
     // Some callers pass this function on, and it is then called with an answer instead of an element
     const target = host instanceof Element ? host : findHost();
     cover ??= createCover();
     cover.classList.toggle('loadingCover-window', target === document.body);
     cover.classList.toggle('loadingCover-dialog', target.classList.contains('dialog'));
+    // On a button the circle takes the label's place, and a second click does nothing
+    cover.classList.toggle('loadingCover-button', target instanceof HTMLButtonElement);
+    if (cover.parentNode !== target) cover.parentElement?.classList.remove('loadingButton');
+    if (target instanceof HTMLButtonElement) target.classList.add('loadingButton');
     if (cover.parentNode !== target) target.appendChild(cover);
 }
 
 export function hide() {
+    cover?.parentElement?.classList.remove('loadingButton');
     cover?.remove();
     for (const elem of document.querySelectorAll('.loadingForm')) elem.classList.remove('loadingForm');
 }

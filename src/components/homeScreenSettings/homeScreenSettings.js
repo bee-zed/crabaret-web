@@ -534,20 +534,18 @@ async function saveUser(context, user, userSettingsInstance, apiClient) {
 }
 
 function save(instance, context, userId, userSettings, apiClient, enableSaveConfirmation) {
-    loading.show();
+    loading.show(context.querySelector('.btnSave:not(.hide)') ?? undefined);
 
-    apiClient.getUser(userId).then(user => {
-        saveUser(context, user, userSettings, apiClient).then(() => {
+    apiClient.getUser(userId)
+        .then(user => saveUser(context, user, userSettings, apiClient).then(() => {
             loading.hide();
             if (enableSaveConfirmation) {
                 toast(globalize.translate('SettingsSaved'));
             }
 
             Events.trigger(instance, 'saved');
-        }, () => {
-            loading.hide();
-        });
-    });
+        }))
+        .catch(showLoadError);
 }
 
 function onSubmit(e) {

@@ -312,6 +312,31 @@
     visibility: hidden;
 }
 
+/* In a button that was pressed */
+.loadingButton {
+    position: relative;
+    pointer-events: none;
+
+    > :not(.loadingCover) {
+        visibility: hidden;
+    }
+}
+
+.loadingCover-button {
+    bottom: 0;
+    min-height: 0;
+    justify-content: center;
+    color: initial;
+
+    .docspinner {
+        position: relative;
+        top: 0;
+        width: 1.4em;
+        height: 1.4em;
+        margin-top: 0;
+    }
+}
+
 .loadingCover-window {
     position: fixed;
     bottom: 0;
