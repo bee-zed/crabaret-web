@@ -26,6 +26,7 @@ import { currentSettings as userSettings } from 'scripts/settings/userSettings';
 import { toIsoDateOnlyString } from 'utils/date';
 
 import { useBecauseYouWatched } from './useBecauseYouWatched';
+import { useServerRows } from './useServerRows';
 
 const MAX_SECTIONS = 10;
 const LATEST_SIZE = 18;
@@ -232,6 +233,23 @@ const GenreRows: FC = () => {
     );
 };
 
+/** The rows the server proposes. Where it proposes none, the genres take their place. */
+const ServerRows: FC = () => {
+    const { rows, isAnswered } = useServerRows();
+
+    if (!isAnswered) return null;
+    if (!rows.length) return <GenreRows />;
+
+    return (
+        // eslint-disable-next-line react/jsx-no-useless-fragment -- a component cannot return a bare list with these types
+        <>
+            {rows.map(row => (
+                <MediaRow key={row.id} title={row.title} items={row.items} shape='poster' />
+            ))}
+        </>
+    );
+};
+
 const LatestRow: FC<{ view: BaseItemDto }> = ({ view }) => {
     const { api, user } = useApi();
     const isMusic = view.CollectionType === CollectionType.Music;
@@ -339,7 +357,7 @@ const HomeSections: FC = () => {
                                     .filter(v => v.Id && !excluded.includes(v.Id) && !LATEST_EXCLUDED.includes(v.CollectionType ?? ''))
                                     .map(view => <LatestRow key={view.Id} view={view} />)}
                                 <BecauseRows />
-                                <GenreRows />
+                                <ServerRows />
                             </React.Fragment>
                         );
                     case HomeSectionType.SmallLibraryTiles:
