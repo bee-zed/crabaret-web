@@ -13,6 +13,7 @@ import { CardShape } from 'components/cardbuilder/utils/shape';
 import NoItemsMessage from 'components/common/NoItemsMessage';
 import Lists from 'components/listview/List/Lists';
 import Loading from 'components/loading/LoadingComponent';
+import MediaGrid from 'apps/modern/components/media/MediaGrid';
 import { ItemAction } from 'constants/itemAction';
 import ItemsContainer from 'elements/emby-itemscontainer/ItemsContainer';
 import { useApi } from 'hooks/useApi';
@@ -222,6 +223,12 @@ const ItemsView: FC = () => {
             'vertical-wrap'
     );
 
+    // Empty cards where the cards will be; a list has no cards to stand in for
+    const isWide = libraryViewSettings.ImageType === ImageType.Thumb || libraryViewSettings.ImageType === ImageType.Banner;
+    const loadingPlaceholder = libraryViewSettings.ViewMode === ViewMode.ListView ?
+        <Loading /> :
+        <MediaGrid isLoading shape={isWide ? 'landscape' : 'poster'} className='padded-left padded-right' />;
+
     return (
         <Box className='padded-bottom-page'>
             {isAlphabetPickerSupported && isAlphabetPickerEnabled && hasSortName && (
@@ -232,7 +239,7 @@ const ItemsView: FC = () => {
             )}
 
             {(!itemsResult || itemsResult.isPending) ? (
-                <Loading />
+                loadingPlaceholder
             ) : (
                 <Listing items={isSelectable ? itemsResult.data?.Items ?? [] : undefined}>
                     <ItemsContainer
