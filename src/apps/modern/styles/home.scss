@@ -40,7 +40,11 @@
     opacity: 1;
     transition: opacity var(--ui-dur-hero) var(--ui-ease-in-out);
     visibility: visible;
+}
 
+// The same animation on the leaving slide, so that it runs on instead of the picture snapping back while still seen
+.uiSpotlight-slide-active,
+.uiSpotlight-slide-leaving {
     .uiSpotlight-art img {
         animation: ui-push-in 16s linear both;
     }

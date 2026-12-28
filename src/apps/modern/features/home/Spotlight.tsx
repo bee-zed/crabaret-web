@@ -65,12 +65,23 @@ const SpotlightPlay: FC<{ item: BaseItemDto }> = ({ item }) => {
  */
 const Spotlight: FC<SpotlightProps> = ({ items }) => {
     const { api } = useApi();
-    const [ index, setIndex ] = useState(0);
+    // The slide shown, and the one fading away under it, which goes on zooming until it is gone
+    const [ { index, leaving }, setSlide ] = useState<{ index: number, leaving?: number }>({ index: 0 });
     const [ isPaused, setPaused ] = useState(false);
     const count = items.length;
     const current = items[index % Math.max(count, 1)];
 
-    const next = useCallback(() => setIndex(i => (i + 1) % count), [ count ]);
+    const show = useCallback((to: number) => setSlide(slide => (
+        slide.index === to ? slide : { index: to, leaving: slide.index }
+    )), []);
+    const next = useCallback(() => show((index + 1) % count), [ count, index, show ]);
+    const onFaded = useCallback((e: React.TransitionEvent) => {
+        if (e.target !== e.currentTarget || e.propertyName !== 'opacity') return;
+        // Once unseen its zoom is dropped, so that it starts afresh when the slide comes round again.
+        // (The event's element is read now: it is no longer in the event when the state is worked out.)
+        const faded = Number((e.currentTarget as HTMLElement).dataset.slide);
+        setSlide(slide => (slide.leaving === faded ? { index: slide.index } : slide));
+    }, []);
 
     useEffect(() => {
         if (count < 2 || isPaused) return;
@@ -94,7 +105,15 @@ const Spotlight: FC<SpotlightProps> = ({ items }) => {
         >
             <div className='uiSpotlight-stage' aria-hidden='true'>
                 {items.map((item, i) => (
-                    <div key={item.Id} className={classNames('uiSpotlight-slide', { 'uiSpotlight-slide-active': i === index })}>
+                    <div
+                        key={item.Id}
+                        data-slide={i}
+                        className={classNames('uiSpotlight-slide', {
+                            'uiSpotlight-slide-active': i === index,
+                            'uiSpotlight-slide-leaving': i === leaving
+                        })}
+                        onTransitionEnd={onFaded}
+                    >
                         <Artwork art={getArt(api, item, 'Backdrop', 1920)} eager={i === 0} className='uiSpotlight-art' />
                     </div>
                 ))}
@@ -130,7 +149,7 @@ const Spotlight: FC<SpotlightProps> = ({ items }) => {
                             aria-selected={i === index}
                             aria-label={item.Name ?? ''}
                             className='uiSpotlight-dot'
-                            onClick={() => setIndex(i)}
+                            onClick={() => show(i)}
                         >
                             <span
                                 className='uiSpotlight-dotFill'
