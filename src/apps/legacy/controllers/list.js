@@ -15,6 +15,7 @@ import LibraryMenu from 'scripts/libraryMenu';
 import { CollectionType } from '@jellyfin/sdk/lib/generated-client/models/collection-type';
 import { PersonKind } from '@jellyfin/sdk/lib/generated-client/models/person-kind';
 import { ItemSortBy } from '@jellyfin/sdk/lib/generated-client/models/item-sort-by';
+import { showLoadError } from 'components/loading/loadError';
 import { stopMultiSelect } from 'components/multiSelect/multiSelect';
 
 function getInitialLiveTvQuery(instance, params, startIndex = 0, limit = 300) {
@@ -883,7 +884,7 @@ class ItemsView {
                     if (refresh) {
                         focusManager.autoFocus(self.itemsContainer);
                     }
-                });
+                }).catch(showLoadError);
 
                 if (!isRestored && item && item.Type !== 'PhotoAlbum') {
                     initAlphaPicker();
@@ -924,7 +925,7 @@ class ItemsView {
                     // Hide Queue button
                     hideOrShowAll(view.querySelectorAll('.btnQueue'), true);
                 }
-            });
+            }).catch(showLoadError);
 
             if (!isRestored) {
                 bindAll(view.querySelectorAll('.btnPlay'), 'click', play);
