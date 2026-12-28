@@ -41,6 +41,15 @@ const QueryClientEventHandler: FC = () => {
         api?.subscribe([OutboundWebSocketMessageType.UserDataChanged], invalidateItemQueries)
     ), [api, invalidateItemQueries]);
 
+    // The server says so after a scan that found something else: a library or a folder added or
+    // removed, or new files. Every list may show it, also views in the sidebar and rows on home,
+    // and they are kept over a reload, so all are asked again.
+    useEffect(() => (
+        api?.subscribe([OutboundWebSocketMessageType.LibraryChanged], () => {
+            void queryClient.invalidateQueries();
+        })
+    ), [api, queryClient]);
+
     return null;
 };
 
