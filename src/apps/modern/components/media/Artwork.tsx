@@ -1,5 +1,5 @@
 import classNames from 'classnames';
-import React, { type FC, type ReactNode, useEffect, useState } from 'react';
+import React, { type FC, type ReactNode, useState } from 'react';
 import { BlurhashCanvas } from 'react-blurhash';
 
 import type { ArtSource } from 'apps/modern/utils/media';
@@ -20,11 +20,10 @@ interface ArtworkProps {
  * ground, so a library with missing art still looks finished.
  */
 const Artwork: FC<ArtworkProps> = ({ art, alt = '', className, fallback, eager = false, fit = 'cover' }) => {
-    const [ state, setState ] = useState<'loading' | 'loaded' | 'failed'>('loading');
-
-    useEffect(() => {
-        setState('loading');
-    }, [ art?.url ]);
+    // What has become of which address: a new address is loading until its own events say otherwise. (Setting
+    // "loading" in an effect could run after a picture from the cache had already loaded, and it stayed unseen.)
+    const [ result, setResult ] = useState<{ url?: string, state: 'loaded' | 'failed' }>();
+    const state = result && result.url === art?.url ? result.state : 'loading';
 
     const showFallback = !art || state === 'failed';
 
@@ -41,8 +40,8 @@ const Artwork: FC<ArtworkProps> = ({ art, alt = '', className, fallback, eager =
                     decoding='async'
                     draggable={false}
                     style={{ objectFit: fit }}
-                    onLoad={() => setState('loaded')}
-                    onError={() => setState('failed')}
+                    onLoad={() => setResult({ url: art.url, state: 'loaded' })}
+                    onError={() => setResult({ url: art.url, state: 'failed' })}
                 />
             )}
             {showFallback && fallback && <div className='uiArtwork-fallback'>{fallback}</div>}
