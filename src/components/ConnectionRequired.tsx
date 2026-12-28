@@ -161,24 +161,30 @@ const ConnectionRequired: FunctionComponent<ConnectionRequiredProps> = ({
             return;
         }
 
-        // If this is an admin route, ensure the user has access
-        if (level === AccessLevel.Admin) {
+        if (level === AccessLevel.Admin || level === AccessLevel.User) {
+            let user;
             try {
-                const user = await client?.getCurrentUser();
-                if (!user?.Policy?.IsAdministrator) {
-                    console.warn('[ConnectionRequired] normal user attempted to access admin route');
-                    bounce(await ServerConnections.connect())
-                        .catch(err => {
-                            console.error('[ConnectionRequired] failed to bounce', err);
-                        });
-                    return;
-                }
+                user = await client?.getCurrentUser();
             } catch (ex) {
-                console.warn('[ConnectionRequired] error bouncing from admin route', ex);
+                console.warn('[ConnectionRequired] could not get the user', ex);
+                // These pages wait for the user, so say that there is none to wait for. A refused sign-in is
+                // not an unreachable server, and is dealt with elsewhere
+                if ((ex as Response | undefined)?.status !== 401) setErrorState(ConnectionState.Unavailable);
+                return;
+            }
+
+            // If this is an admin route, ensure the user has access
+            if (level === AccessLevel.Admin && !user?.Policy?.IsAdministrator) {
+                console.warn('[ConnectionRequired] normal user attempted to access admin route');
+                bounce(await ServerConnections.connect())
+                    .catch(err => {
+                        console.error('[ConnectionRequired] failed to bounce', err);
+                    });
                 return;
             }
         }
 
+        setErrorState(undefined);
         setIsLoading(false);
     }, [bounce, level]);
 
