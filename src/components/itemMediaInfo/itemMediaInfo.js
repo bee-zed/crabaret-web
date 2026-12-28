@@ -10,6 +10,7 @@ import dialogHelper from 'components/dialogHelper/dialogHelper';
 import itemHelper from 'components/itemHelper';
 import layoutManager from 'components/layoutManager';
 import loading from 'components/loading/loading';
+import { showLoadError } from 'components/loading/loadError';
 import toast from 'components/toast/toast';
 import globalize from 'lib/globalize';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
@@ -257,7 +258,10 @@ function loadMediaInfo(itemId, serverId) {
 
 export function show(itemId, serverId) {
     loading.show();
-    return loadMediaInfo(itemId, serverId);
+    return loadMediaInfo(itemId, serverId).catch(error => {
+        showLoadError(error);
+        return Promise.reject(error);
+    });
 }
 
 export default {

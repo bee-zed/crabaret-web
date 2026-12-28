@@ -7,6 +7,7 @@ import { getLibraryApi } from '@jellyfin/sdk/lib/utils/api/library-api';
 import dom from '../../utils/dom';
 import dialogHelper from '../dialogHelper/dialogHelper';
 import loading from '../loading/loading';
+import { showLoadError } from '../loading/loadError';
 import layoutManager from '../layoutManager';
 import { appRouter } from '../router/appRouter';
 import globalize from '../../lib/globalize';
@@ -35,9 +36,9 @@ function onSubmit(e) {
     const collectionId = panel.querySelector('#selectCollectionToAddTo').value;
 
     if (collectionId) {
-        addToCollection(panel, collectionId);
+        addToCollection(panel, collectionId).catch(showLoadError);
     } else {
-        createCollection(panel);
+        createCollection(panel).catch(showLoadError);
     }
 
     e.preventDefault();
@@ -187,7 +188,7 @@ function initEditor(content, items) {
 
     if (items.length) {
         content.querySelector('.fldSelectCollection').classList.remove('hide');
-        populateCollections(content);
+        populateCollections(content).catch(showLoadError);
     } else {
         content.querySelector('.fldSelectCollection').classList.add('hide');
 

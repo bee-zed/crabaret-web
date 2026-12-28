@@ -11,6 +11,7 @@ import globalize from '../../lib/globalize';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
 import * as userSettings from '../../scripts/settings/userSettings';
 import loading from '../loading/loading';
+import { showLoadError } from '../loading/loadError';
 import focusManager from '../focusManager';
 import dom from '../../utils/dom';
 
@@ -302,7 +303,7 @@ function onSearchSubmit(e) {
 
     const lang = form.querySelector('#selectLanguage', form).value;
 
-    searchForSubtitles(dom.parentWithClass(form, 'formDialogContent'), lang);
+    searchForSubtitles(dom.parentWithClass(form, 'formDialogContent'), lang).catch(showLoadError);
 
     e.preventDefault();
     return false;
@@ -313,7 +314,10 @@ function onSubtitleListClick(e) {
     if (btnDelete) {
         const index = btnDelete.getAttribute('data-index');
         const context = dom.parentWithClass(btnDelete, 'subtitleEditorDialog');
-        deleteLocalSubtitle(context, index);
+        deleteLocalSubtitle(context, index).catch(error => {
+            // Without a reason the question was answered with no
+            if (error) showLoadError(error);
+        });
     }
 }
 
@@ -463,7 +467,11 @@ async function showEditorInternal(itemId, serverId) {
 function showEditor(itemId, serverId) {
     loading.show();
 
-    return showEditorInternal(itemId, serverId);
+    return showEditorInternal(itemId, serverId).catch(error => {
+        // Without a reason the dialog was only closed, with nothing changed
+        if (error) showLoadError(error);
+        return Promise.reject(error);
+    });
 }
 
 export default {
