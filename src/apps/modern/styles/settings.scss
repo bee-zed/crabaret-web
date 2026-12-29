@@ -307,6 +307,14 @@ html.ui-settings {
         }
     }
 
+    // A button that cannot be pressed loses its fill and keeps only a faint edge. A busy one is left as it is.
+    .MuiButton-outlinedPrimary.Mui-disabled:not(.MuiButton-loading),
+    .MuiButton-outlinedError.Mui-disabled:not(.MuiButton-loading) {
+        border-color: var(--ui-line);
+        background: transparent;
+        color: var(--ui-muted);
+    }
+
     // Dangerous actions are quiet on the screen; the dialog that confirms them has the strong red button
     .content-primary .MuiButton-containedError {
         background: transparent;
