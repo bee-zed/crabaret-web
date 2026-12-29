@@ -1,0 +1,84 @@
+import Alert from '@mui/material/Alert';
+import Button from '@mui/material/Button';
+import Divider from '@mui/material/Divider';
+import FormHelperText from '@mui/material/FormHelperText';
+import LinearProgress from '@mui/material/LinearProgress';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import React, { type FC, useCallback } from 'react';
+
+import globalize from 'lib/globalize';
+
+import { type ConverterAction, getErrorText, useConverter, useConverterAction } from '../useServerSettings';
+import { type ConverterButton, getConverterView } from './converterView';
+
+const LABELS = {
+    install: 'ConverterInstall',
+    test: 'ConverterTest',
+    remove: 'Remove'
+};
+
+interface ActionButtonProps extends ConverterButton {
+    onPress: (action: ConverterAction) => void
+}
+
+const ActionButton: FC<ActionButtonProps> = ({ action, disabled, busy, onPress }) => {
+    const onClick = useCallback(() => onPress(action), [ action, onPress ]);
+
+    return (
+        <Button
+            variant='outlined'
+            size='large'
+            color={action === 'remove' ? 'error' : 'primary'}
+            disabled={disabled}
+            loading={busy}
+            onClick={onClick}
+        >
+            {globalize.translate(LABELS[action])}
+        </Button>
+    );
+};
+
+/** The converter add-on: whether the server can convert a film's sound, and getting or removing what it needs. */
+const ConverterSection: FC<{ isOnPhone: boolean }> = ({ isOnPhone }) => {
+    const { data: status, error: loadError } = useConverter();
+    const { mutate, error: actionError, isPending, variables } = useConverterAction();
+
+    // Also on servers from before the converter
+    if (!status) return loadError ? <Alert severity='error'>{getErrorText(loadError)}</Alert> : null;
+
+    const { text, values, buttons, progress, note, isFailure } = getConverterView(status, isOnPhone);
+    const message = globalize.translate(text, ...values);
+    const title = globalize.translate('ConverterTitle');
+
+    return (
+        <Stack component='section' spacing={2} sx={{ alignItems: 'stretch' }}>
+            <Typography variant='h2'>{title}</Typography>
+            <Typography>{globalize.translate('ConverterHelp')}</Typography>
+            {isFailure ? <Alert severity='warning'>{message}</Alert> : <Typography role='status'>{message}</Typography>}
+            {progress !== undefined && (
+                <LinearProgress
+                    variant={progress === null ? 'indeterminate' : 'determinate'}
+                    value={progress ?? undefined}
+                    aria-label={title}
+                />
+            )}
+            {!!actionError && <Alert severity='error'>{getErrorText(actionError)}</Alert>}
+            <Stack direction='row' spacing={1.5} useFlexGap sx={{ flexWrap: 'wrap' }}>
+                {buttons.map(button => (
+                    <ActionButton
+                        key={button.action}
+                        action={button.action}
+                        disabled={button.disabled || isPending}
+                        busy={button.busy || (isPending && variables === button.action)}
+                        onPress={mutate}
+                    />
+                ))}
+            </Stack>
+            {note && <FormHelperText>{globalize.translate(note)}</FormHelperText>}
+            <Divider />
+        </Stack>
+    );
+};
+
+export default ConverterSection;

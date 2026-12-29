@@ -12,6 +12,7 @@ import React, { type ChangeEvent, type FC, type FormEvent, useCallback, useState
 import ConfirmDialog from 'components/ConfirmDialog';
 import globalize from 'lib/globalize';
 
+import ConverterSection from '../components/ConverterSection';
 import SettingsPage from '../components/SettingsPage';
 import SwitchField from '../components/SwitchField';
 import { formatBytes, getErrorText, type ServerSettings, useDeletePrepared, useSaveServerSettings } from '../useServerSettings';
@@ -50,6 +51,7 @@ const PreparedContent: FC<{ settings: ServerSettings }> = ({ settings: { values,
 
     return (
         <Stack useFlexGap spacing={3} sx={{ alignItems: 'stretch' }}>
+            <ConverterSection isOnPhone={canPrepare} />
             {!canPrepare && <Alert severity='info'>{globalize.translate('PreparedPhoneOnly')}</Alert>}
             <SwitchField
                 label={globalize.translate('ConvertLiveSwitch')}
