@@ -116,7 +116,7 @@ describe('getConverterView', () => {
     });
 
     it('says when there is nothing to download', () => {
-        const none = [ 'A download is not available for this system yet.', 'install-' ];
+        const none = [ 'A download is not available for this system yet.', 'install- remove-' ];
 
         expect(show({ CanInstall: false })).toEqual(none);
         expect(show({ State: 'unavailable' })).toEqual(none);

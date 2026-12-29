@@ -41,7 +41,7 @@ const remove = ({ Added }: ConverterStatus): ConverterButton => ({ action: 'remo
 
 function notInstalled(status: ConverterStatus): StateView {
     const { CanInstall, DownloadBytes, InstalledBytes } = status;
-    if (!CanInstall) return view('ConverterNoDownload', [], { action: 'install', disabled: true });
+    if (!CanInstall) return view('ConverterNoDownload', [], { action: 'install', disabled: true }, remove(status));
 
     const sizes = DownloadBytes != null && InstalledBytes != null ? [ formatBytes(DownloadBytes), formatBytes(InstalledBytes) ] : [];
     return view(
