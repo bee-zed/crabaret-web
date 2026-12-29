@@ -102,7 +102,11 @@ const UserProfile: FunctionComponent = () => {
             const target = evt.target as HTMLInputElement;
             const file = (target.files as FileList)[0];
 
-            if (!file || !/image.*/.exec(file.type)) {
+            if (!file) {
+                return false;
+            }
+            if (!/image.*/.exec(file.type)) {
+                toast(globalize.translate('ImageUploadFailed'));
                 return false;
             }
 
