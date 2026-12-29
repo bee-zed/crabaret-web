@@ -19,6 +19,8 @@ export interface ConverterView {
     isFailure?: boolean
     /** The server's own words about something that went wrong while the converter keeps working */
     aside?: string
+    /** Where FFmpeg's source code and licence are */
+    about?: string
 }
 
 const view = (text: string, values: ConverterView['values'], ...buttons: ConverterButton[]): ConverterView => (
@@ -79,6 +81,10 @@ function failed(status: ConverterStatus): ConverterView {
  * @param isOnPhone - whether the server runs on a phone, which converts by itself
  */
 export function getConverterView(status: ConverterStatus, isOnPhone: boolean): ConverterView {
+    return { ...getStateView(status, isOnPhone), about: status.About ?? undefined };
+}
+
+function getStateView(status: ConverterStatus, isOnPhone: boolean): ConverterView {
     const { State, Done, DownloadBytes } = status;
 
     switch (State) {

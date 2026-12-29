@@ -3,6 +3,7 @@ import Button from '@mui/material/Button';
 import Divider from '@mui/material/Divider';
 import FormHelperText from '@mui/material/FormHelperText';
 import LinearProgress from '@mui/material/LinearProgress';
+import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import React, { type FC, useCallback } from 'react';
@@ -51,7 +52,7 @@ const ConverterSection: FC<{ isOnPhone: boolean }> = ({ isOnPhone }) => {
     // Also on servers from before the converter
     if (!status) return loadError ? <Alert severity='error'>{getErrorText(loadError)}</Alert> : null;
 
-    const { text, values, buttons, progress, note, isFailure, aside } = getConverterView(status, isOnPhone);
+    const { text, values, buttons, progress, note, isFailure, aside, about } = getConverterView(status, isOnPhone);
     const message = globalize.translate(text, ...values);
     const title = globalize.translate('ConverterTitle');
 
@@ -86,6 +87,13 @@ const ConverterSection: FC<{ isOnPhone: boolean }> = ({ isOnPhone }) => {
                 ))}
             </Stack>
             {note && <FormHelperText>{globalize.translate(note)}</FormHelperText>}
+            {about && (
+                <Typography variant='body2'>
+                    <Link href={about} target='_blank' rel='noopener noreferrer' color='text.secondary'>
+                        {globalize.translate('ConverterSource')}
+                    </Link>
+                </Typography>
+            )}
             <Divider />
         </Stack>
     );

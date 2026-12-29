@@ -175,6 +175,8 @@ export interface ConverterStatus {
     /** The FFmpeg in use is the one that the server's config file names */
     Configured: boolean
     Why: string | null
+    /** Where the source code and licence of the FFmpeg to download are; null when there is none */
+    About: string | null
 }
 
 export type ConverterAction = 'install' | 'test' | 'remove';

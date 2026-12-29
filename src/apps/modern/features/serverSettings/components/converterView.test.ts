@@ -13,6 +13,7 @@ const STATUS: ConverterStatus = {
     InstalledBytes: 5_200_000,
     Done: null,
     CanInstall: true,
+    About: null,
     Added: false,
     Configured: false,
     Why: null
@@ -85,6 +86,13 @@ describe('getConverterView', () => {
 
     it('offers to remove a downloaded one that does not work', () => {
         expect(show({ State: 'failed', Added: true })[1]).toBe('install test remove');
+    });
+
+    it('points to the source and licence only when the server does', () => {
+        const About = 'https://example.invalid/releases/tag/ffmpeg-1';
+
+        expect(getConverterView({ ...STATUS, About }, false).about).toBe(About);
+        expect(getConverterView(STATUS, false).about).toBeUndefined();
     });
 
     it('passes on what the server says while the converter keeps working', () => {

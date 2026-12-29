@@ -2034,6 +2034,7 @@
     "ConverterTest": "Test again",
     "ConverterAside": "The server says: {0}.",
     "ConverterNotOurs": "It is not ours to remove.",
+    "ConverterSource": "FFmpeg is free software under the LGPL. Its source code and licence are with the download.",
     "PreparedSwitch": "Prepare films while charging",
     "PreparedSwitchHelp": "Makes a 720p version of films that some players or slow Wi-Fi cannot manage. Your own files stay as they are.",
     "PreparedPhoneOnly": "Smaller copies of films can only be made when the server runs on a phone.",
