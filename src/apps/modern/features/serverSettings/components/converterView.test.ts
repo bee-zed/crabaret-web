@@ -100,13 +100,11 @@ describe('getConverterView', () => {
         const removal = (status: Partial<ConverterStatus>) => getConverterView({ ...STATUS, ...status }, false).removal
             .map(key => (en as Record<string, string>)[key]).join(' ');
 
-        expect(removal({ State: 'ready', Source: 'added', Added: true })).toBe(
-            'The downloaded FFmpeg is removed from this server. People who are watching a converted film are stopped. You can install it again.'
-        );
-        expect(removal({ State: 'ready', Source: 'system', Added: true, CanInstall: false })).toBe(
-            'The downloaded FFmpeg is removed from this server. It is not in use, so nobody is stopped.'
-        );
-        expect(removal({ State: 'failed', Added: true })).toContain('nobody is stopped. You can install it again.');
+        const help = 'The downloaded FFmpeg is removed from this server. Anyone still watching a film converted with it is stopped.';
+
+        expect(removal({ State: 'ready', Source: 'added', Added: true })).toBe(`${help} You can install it again.`);
+        expect(removal({ State: 'ready', Source: 'system', Added: true, CanInstall: false })).toBe(help);
+        expect(removal({ State: 'ready', Source: 'system', Added: true, Configured: true })).toBe(help);
     });
 
     it('passes on what the server says while the converter keeps working', () => {

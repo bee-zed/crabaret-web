@@ -31,10 +31,11 @@ const view = (text: string, values: ConverterView['values'], ...buttons: Convert
     { text, values, buttons }
 );
 
-/* People are stopped only while it is the downloaded one that converts. It can be had again only with a build. */
-const removal = ({ Source, CanInstall }: ConverterStatus) => [
-    Source === 'added' ? 'ConverterRemoveInUse' : 'ConverterRemoveUnused',
-    ...(CanInstall ? [ 'ConverterRemoveAgain' ] : [])
+/* A film may still be converted with it although new ones are not. It can be had again only with a build, and
+ * there is no Install button while the config file names another. */
+const removal = ({ CanInstall, Configured }: ConverterStatus) => [
+    'ConverterRemoveHelp',
+    ...(CanInstall && !Configured ? [ 'ConverterRemoveAgain' ] : [])
 ];
 
 const remove = ({ Added }: ConverterStatus): ConverterButton => ({ action: 'remove', disabled: !Added });
