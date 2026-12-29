@@ -51,7 +51,10 @@ export interface ServerSettings {
     scan: { running: boolean, finishedAt: number, problems: string[] }
     /** How many people wait for approval */
     waiting?: number
+    /** The server runs on a phone, which can make smaller copies and convert films itself */
     canPrepare: boolean
+    /** The server has the converter add-on to convert with. Missing on servers from before it. */
+    canConvertLive?: boolean
     restartsItself: boolean
 }
 

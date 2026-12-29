@@ -28,7 +28,7 @@ const Progress: FC<{ converting: NonNullable<ServerSettings['converting']> }> = 
     );
 };
 
-const PreparedContent: FC<{ settings: ServerSettings }> = ({ settings: { values, prepared, converting, canPrepare } }) => {
+const PreparedContent: FC<{ settings: ServerSettings }> = ({ settings: { values, prepared, converting, canPrepare, canConvertLive } }) => {
     const save = useSaveServerSettings();
     const clear = useDeletePrepared();
     const [ space, setSpace ] = useState(String(values.prepareGb));
@@ -52,14 +52,14 @@ const PreparedContent: FC<{ settings: ServerSettings }> = ({ settings: { values,
     return (
         <Stack useFlexGap spacing={3} sx={{ alignItems: 'stretch' }}>
             <ConverterSection isOnPhone={canPrepare} />
-            {!canPrepare && <Alert severity='info'>{globalize.translate('PreparedPhoneOnly')}</Alert>}
             <SwitchField
                 label={globalize.translate('ConvertLiveSwitch')}
-                help={globalize.translate('ConvertLiveSwitchHelp')}
+                help={globalize.translate(canPrepare ? 'ConvertLiveSwitchHelp' : 'ConvertLiveSoundHelp')}
                 isChecked={values.convertLive}
-                isDisabled={save.isPending || !canPrepare}
+                isDisabled={save.isPending || !(canPrepare || canConvertLive)}
                 onChange={onLiveSwitch}
             />
+            {!canPrepare && <Alert severity='info'>{globalize.translate('PreparedPhoneOnly')}</Alert>}
             <SwitchField
                 label={globalize.translate('PreparedSwitch')}
                 help={globalize.translate('PreparedSwitchHelp')}
