@@ -41,13 +41,17 @@ const APPEARANCES = [
 /** The person's picture, or a neutral person icon on a soft tint (house rule R6). */
 export const AccountAvatar: FC<{ size?: number }> = ({ size = 34 }) => {
     const { api, user } = useApi();
-    const [ failed, setFailed ] = useState(false);
-    const imageUrl = api && user?.PrimaryImageTag ? getImageApi(api).getUserImageUrl(user, { maxWidth: size * 2 }) : undefined;
+    // Follows a new or removed picture at once
+    const { data: savedUser } = useUser({});
+    const shownUser = savedUser ?? user;
+    // The address that did not load. A new picture has a new address, so it gets its own try.
+    const [ failedUrl, setFailedUrl ] = useState<string>();
+    const imageUrl = api && shownUser?.PrimaryImageTag ? getImageApi(api).getUserImageUrl(shownUser, { maxWidth: size * 2 }) : undefined;
 
     return (
         <span className='uiAvatar' style={{ width: size, height: size }}>
-            {imageUrl && !failed ? (
-                <img src={imageUrl} alt='' onError={() => setFailed(true)} />
+            {imageUrl && imageUrl !== failedUrl ? (
+                <img src={imageUrl} alt='' onError={() => setFailedUrl(imageUrl)} />
             ) : (
                 <Person fontSize='small' />
             )}
