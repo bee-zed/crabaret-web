@@ -14,6 +14,7 @@ const STATUS: ConverterStatus = {
     Done: null,
     CanInstall: true,
     Added: false,
+    Configured: false,
     Why: null
 };
 
@@ -67,6 +68,19 @@ describe('getConverterView', () => {
         expect(show({ State: 'failed', Why: 'the download broke off.' }))
             .toEqual([ 'It did not work: the download broke off.', 'install test remove-' ]);
         expect(show({ State: 'failed', CanInstall: false })).toEqual([ 'It did not work.', 'install- test remove-' ]);
+    });
+
+    it('says that a downloaded one is kept when another is in use', () => {
+        const kept: Partial<ConverterStatus> = { State: 'ready', Source: 'system', Version: '8.1', Added: true };
+
+        expect(show({ ...kept, Configured: true })).toEqual([
+            'Using the FFmpeg named in the server\'s config file (version 8.1). The downloaded one is kept and not used.',
+            'test remove'
+        ]);
+        expect(show(kept)).toEqual([
+            'Using the FFmpeg already on this computer (version 8.1). The downloaded one is kept but not used.',
+            'test remove'
+        ]);
     });
 
     it('offers to remove a downloaded one that does not work', () => {

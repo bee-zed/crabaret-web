@@ -172,6 +172,8 @@ export interface ConverterStatus {
     CanInstall: boolean
     /** There is a downloaded FFmpeg that can be removed, whether it is in use or not */
     Added: boolean
+    /** The FFmpeg in use is the one that the server's config file names */
+    Configured: boolean
     Why: string | null
 }
 

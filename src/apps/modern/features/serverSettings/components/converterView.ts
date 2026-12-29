@@ -43,10 +43,17 @@ function notInstalled(status: ConverterStatus): ConverterView {
 /** Put into a sentence of ours, which ends itself */
 const withoutStop = (why: string | null) => (why?.endsWith('.') ? why.slice(0, -1) : why) || undefined;
 
+/** Which of the texts for a working converter is true. A downloaded one that is not in use is said to be there. */
+function readyText({ Source, Added, Configured }: ConverterStatus) {
+    if (Source !== 'system') return 'ConverterReadyAdded';
+    if (!Added) return 'ConverterReadySystem';
+    return Configured ? 'ConverterReadyConfigured' : 'ConverterReadyKept';
+}
+
 function ready(status: ConverterStatus): ConverterView {
     const { Source, Version, Added, Why } = status;
     const isSystem = Source === 'system';
-    const key = isSystem ? 'ConverterReadySystem' : 'ConverterReadyAdded';
+    const key = readyText(status);
 
     return {
         ...view(Version ? key : `${key}NoVersion`, Version ? [ Version ] : [],
