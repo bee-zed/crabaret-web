@@ -17,6 +17,8 @@ export interface ConverterView {
     /** Why a button is disabled */
     note?: string
     isFailure?: boolean
+    /** The server's own words about something that went wrong while the converter keeps working */
+    aside?: string
 }
 
 const view = (text: string, values: ConverterView['values'], ...buttons: ConverterButton[]): ConverterView => (
@@ -35,23 +37,27 @@ function notInstalled({ CanInstall, DownloadBytes, InstalledBytes }: ConverterSt
     );
 }
 
-function ready({ Source, Version }: ConverterStatus): ConverterView {
+/** Put into a sentence of ours, which ends itself */
+const withoutStop = (why: string | null) => (why?.endsWith('.') ? why.slice(0, -1) : why) || undefined;
+
+function ready({ Source, Version, Why }: ConverterStatus): ConverterView {
     const isSystem = Source === 'system';
     const key = isSystem ? 'ConverterReadySystem' : 'ConverterReadyAdded';
 
     return {
         ...view(Version ? key : `${key}NoVersion`, Version ? [ Version ] : [],
             { action: 'test' }, { action: 'remove', disabled: isSystem }),
-        note: isSystem ? 'ConverterNotOurs' : undefined
+        note: isSystem ? 'ConverterNotOurs' : undefined,
+        aside: withoutStop(Why)
     };
 }
 
 function failed({ CanInstall, Source, Why }: ConverterStatus): ConverterView {
-    // Put into our own sentence, which ends itself
-    const why = Why?.endsWith('.') ? Why.slice(0, -1) : Why;
+    const why = withoutStop(Why);
     const buttons: ConverterButton[] = [];
     if (CanInstall && Source !== 'added') buttons.push({ action: 'install' });
-    if (Source || !CanInstall) buttons.push({ action: 'test' });
+    // What was wrong may have been put right on the computer
+    buttons.push({ action: 'test' });
     if (Source === 'added') buttons.push({ action: 'remove' });
 
     return { ...view(why ? 'ConverterFailed' : 'ConverterFailedNoReason', why ? [ why ] : [], ...buttons), isFailure: true };

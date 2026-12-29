@@ -2028,6 +2028,7 @@
     "ConverterPhone": "Not needed. The phone already converts films itself.",
     "ConverterInstall": "Install",
     "ConverterTest": "Test again",
+    "ConverterAside": "The server says: {0}.",
     "ConverterNotOurs": "It is not ours to remove.",
     "PreparedSwitch": "Prepare films while charging",
     "PreparedSwitchHelp": "Makes a 720p version of films that some players or slow Wi-Fi cannot manage. Your own files stay as they are.",

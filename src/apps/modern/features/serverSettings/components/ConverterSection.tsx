@@ -47,7 +47,7 @@ const ConverterSection: FC<{ isOnPhone: boolean }> = ({ isOnPhone }) => {
     // Also on servers from before the converter
     if (!status) return loadError ? <Alert severity='error'>{getErrorText(loadError)}</Alert> : null;
 
-    const { text, values, buttons, progress, note, isFailure } = getConverterView(status, isOnPhone);
+    const { text, values, buttons, progress, note, isFailure, aside } = getConverterView(status, isOnPhone);
     const message = globalize.translate(text, ...values);
     const title = globalize.translate('ConverterTitle');
 
@@ -56,6 +56,9 @@ const ConverterSection: FC<{ isOnPhone: boolean }> = ({ isOnPhone }) => {
             <Typography variant='h2'>{title}</Typography>
             <Typography>{globalize.translate('ConverterHelp')}</Typography>
             {isFailure ? <Alert severity='warning'>{message}</Alert> : <Typography role='status'>{message}</Typography>}
+            {aside && (
+                <Typography variant='body2' color='text.secondary'>{globalize.translate('ConverterAside', aside)}</Typography>
+            )}
             {progress !== undefined && (
                 <LinearProgress
                     variant={progress === null ? 'indeterminate' : 'determinate'}
