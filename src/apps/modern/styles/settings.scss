@@ -312,7 +312,7 @@ html.ui-settings {
     .MuiButton-outlinedError.Mui-disabled:not(.MuiButton-loading) {
         border-color: var(--ui-line);
         background: transparent;
-        color: var(--ui-muted);
+        color: color-mix(in srgb, var(--ui-muted) 55%, transparent);
     }
 
     // Dangerous actions are quiet on the screen; the dialog that confirms them has the strong red button
