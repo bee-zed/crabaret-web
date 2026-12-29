@@ -35,8 +35,8 @@ const ActionButton: FC<ActionButtonProps> = ({ action, disabled, busy, onPress }
             // Beside the word, which stays readable
             loadingPosition={busy ? 'start' : 'center'}
             onClick={onClick}
-            // The theme's own disabled button of this kind looks like one that can be pressed
-            sx={{ '&.Mui-disabled': { color: 'text.disabled' } }}
+            // The settings' style for this kind of button says nothing of a disabled one
+            sx={{ '&.MuiButton-outlinedPrimary.Mui-disabled': { color: 'var(--ui-muted)' } }}
         >
             {globalize.translate(LABELS[action])}
         </Button>
