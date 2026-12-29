@@ -21,7 +21,7 @@ import Loading from 'components/loading/LoadingComponent';
 import Button from 'elements/emby-button/Button';
 import type { Nullable } from '@/types/nullable';
 import Dashboard from '@/utils/dashboard';
-import { readFileAsBase64 } from '@/utils/file';
+import { readFileAsBase64, shrinkPicture } from '@/utils/file';
 
 const USER_IMAGE_PLACEHOLDER = 'assets/img/avatar.png';
 
@@ -110,17 +110,18 @@ const UserProfile: FunctionComponent = () => {
                 return false;
             }
 
-            const uploadImage = async (body: string) => {
+            const uploadImage = async (picture: File) => {
+                const body = await readFileAsBase64(picture);
                 try {
                     await getImageApi(api!).postUserImage({
                         userId,
                         // NOTE: TypeScript SDK thinks body should be a File but in reality it requires a Base64 string
                         body: body as never as File
                     }, {
-                        headers: { ['Content-Type']: file.type }
+                        headers: { ['Content-Type']: picture.type }
                     });
 
-                    userImage.style.backgroundImage = `url('${URL.createObjectURL(file)}')`;
+                    userImage.style.backgroundImage = `url('${URL.createObjectURL(picture)}')`;
                     void queryClient.invalidateQueries({
                         queryKey: ['User']
                     });
@@ -130,7 +131,8 @@ const UserProfile: FunctionComponent = () => {
                 }
             };
 
-            readFileAsBase64(file)
+            // A small copy is sent, not the photo as the camera made it
+            shrinkPicture(file)
                 .then(uploadImage)
                 .catch(onFileReaderError)
                 .finally(loading.hide);
