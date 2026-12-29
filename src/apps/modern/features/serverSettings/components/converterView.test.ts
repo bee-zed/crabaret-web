@@ -59,7 +59,7 @@ describe('getConverterView', () => {
             .toEqual([ 'Installed and working. Version 8.1.', 'test remove' ]);
         expect(show({ State: 'ready', Source: 'system', Version: '8.1' })).toEqual([
             'Using the FFmpeg already on this computer (version 8.1). Nothing was downloaded.',
-            'test remove-',
+            'install test remove-',
             'It is not ours to remove.'
         ]);
         expect(show({ State: 'ready', Source: 'added' })[0]).toBe('Installed and working.');
@@ -80,8 +80,9 @@ describe('getConverterView', () => {
         ]);
         expect(show(kept)).toEqual([
             'Using the FFmpeg already on this computer (version 8.1). The downloaded one is kept but not used.',
-            'test remove'
+            'install test remove'
         ]);
+        expect(show({ ...kept, CanInstall: false })[1]).toBe('test remove');
     });
 
     it('offers to remove a downloaded one that does not work', () => {

@@ -63,13 +63,15 @@ function readyText({ Source, Added, Configured }: ConverterStatus) {
 }
 
 function ready(status: ConverterStatus): StateView {
-    const { Source, Version, Added, Why } = status;
+    const { Source, Version, Added, Configured, CanInstall, Why } = status;
     const isSystem = Source === 'system';
     const key = readyText(status);
+    /* One downloaded here goes before the computer's own, but not before the one the config file names */
+    const install: ConverterButton[] = isSystem && !Configured && CanInstall ? [ { action: 'install' } ] : [];
 
     return {
         ...view(Version ? key : `${key}NoVersion`, Version ? [ Version ] : [],
-            { action: 'test' }, remove(status)),
+            ...install, { action: 'test' }, remove(status)),
         note: isSystem && !Added ? 'ConverterNotOurs' : undefined,
         aside: withoutStop(Why)
     };
