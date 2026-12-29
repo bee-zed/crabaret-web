@@ -6,6 +6,8 @@ import { QUERY_KEY as SYSTEM_INFO_QUERY_KEY } from 'hooks/useSystemInfo';
 import { useApi } from 'hooks/useApi';
 import globalize from 'lib/globalize';
 
+export { formatBytes } from './formatBytes';
+
 export interface ServerFolder {
     /** Missing on servers from before users could be limited to folders */
     id?: string
@@ -155,8 +157,4 @@ export const useServerFolders = (path: string, isEnabled: boolean) => {
 
 export const getErrorText = (e: unknown) => (
     e instanceof Error && !isAxiosError(e) ? e.message : globalize.translate('ErrorDefault')
-);
-
-export const formatBytes = (bytes: number) => (
-    bytes >= 1e9 ? `${(bytes / 1e9).toFixed(1)} GB` : `${Math.round(bytes / 1e6)} MB`
 );
