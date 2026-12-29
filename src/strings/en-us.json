@@ -1431,7 +1431,7 @@
     "PlaybackError.START_TIMEOUT": "The video did not start in time. Please try again.",
     "PlaybackError.SERVER_ERROR": "Playback failed due to a server error.",
     "PlaybackError.NotAllowed": "Playback of this media is not allowed.",
-    "PlaybackError.RateLimitExceeded": "The server is busy with another viewer. Try again later.",
+    "PlaybackError.RateLimitExceeded": "The server is already converting for as many viewers as it can. Try again later.",
     "PlaybackErrorNoCompatibleStream": "This client isn't compatible with the media and the server isn't sending a compatible media format.",
     "PlaybackErrorPlaceHolder": "This is a placeholder for physical media that Crabaret cannot play. Please insert the disc to play.",
     "PlaybackErrorSound": "This browser cannot play the film's {0} sound, and this server could not convert it. Try the Crabaret app for Android, or another video player.",
