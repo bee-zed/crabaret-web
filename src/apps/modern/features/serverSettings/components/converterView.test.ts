@@ -66,7 +66,7 @@ describe('getConverterView', () => {
     });
 
     it('says why it did not work, and offers what may help', () => {
-        expect(show({ State: 'failed', Why: 'the download broke off.' }))
+        expect(show({ State: 'failed', Why: 'the download broke off' }))
             .toEqual([ 'It did not work: the download broke off.', 'install test remove-' ]);
         expect(show({ State: 'failed', CanInstall: false })).toEqual([ 'It did not work.', 'install- test remove-' ]);
     });
@@ -96,7 +96,7 @@ describe('getConverterView', () => {
     });
 
     it('passes on what the server says while the converter keeps working', () => {
-        const status: ConverterStatus = { ...STATUS, State: 'ready', Source: 'system', Why: 'the download broke off.' };
+        const status: ConverterStatus = { ...STATUS, State: 'ready', Source: 'system', Why: 'the download broke off' };
 
         expect(getConverterView(status, false).aside).toBe('the download broke off');
         expect(getConverterView({ ...status, Why: null }, false).aside).toBeUndefined();
