@@ -200,6 +200,8 @@ export const useConverter = () => {
         },
         enabled: !!api,
         retry: false,
+        // Answers are kept between visits, and this one changes without the app: ask every time
+        staleTime: 0,
         // Followed only while something is happening
         refetchInterval: ({ state: { data } }) => (
             data?.State === 'downloading' || data?.State === 'testing' ? 1000 : false
