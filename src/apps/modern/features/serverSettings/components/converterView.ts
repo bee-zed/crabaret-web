@@ -25,7 +25,10 @@ const view = (text: string, values: ConverterView['values'], ...buttons: Convert
     { text, values, buttons }
 );
 
-function notInstalled({ CanInstall, DownloadBytes, InstalledBytes }: ConverterStatus): ConverterView {
+const remove = ({ Added }: ConverterStatus): ConverterButton => ({ action: 'remove', disabled: !Added });
+
+function notInstalled(status: ConverterStatus): ConverterView {
+    const { CanInstall, DownloadBytes, InstalledBytes } = status;
     if (!CanInstall) return view('ConverterNoDownload', [], { action: 'install', disabled: true });
 
     const sizes = DownloadBytes != null && InstalledBytes != null ? [ formatBytes(DownloadBytes), formatBytes(InstalledBytes) ] : [];
@@ -33,32 +36,33 @@ function notInstalled({ CanInstall, DownloadBytes, InstalledBytes }: ConverterSt
         sizes.length ? 'ConverterNotInstalled' : 'ConverterNotInstalledNoSize',
         sizes,
         { action: 'install' },
-        { action: 'remove', disabled: true }
+        remove(status)
     );
 }
 
 /** Put into a sentence of ours, which ends itself */
 const withoutStop = (why: string | null) => (why?.endsWith('.') ? why.slice(0, -1) : why) || undefined;
 
-function ready({ Source, Version, Why }: ConverterStatus): ConverterView {
+function ready(status: ConverterStatus): ConverterView {
+    const { Source, Version, Added, Why } = status;
     const isSystem = Source === 'system';
     const key = isSystem ? 'ConverterReadySystem' : 'ConverterReadyAdded';
 
     return {
         ...view(Version ? key : `${key}NoVersion`, Version ? [ Version ] : [],
-            { action: 'test' }, { action: 'remove', disabled: isSystem }),
-        note: isSystem ? 'ConverterNotOurs' : undefined,
+            { action: 'test' }, remove(status)),
+        note: isSystem && !Added ? 'ConverterNotOurs' : undefined,
         aside: withoutStop(Why)
     };
 }
 
-/* The server does not say in this state where an FFmpeg came from, so there is nothing to remove by */
-function failed({ CanInstall, Why }: ConverterStatus): ConverterView {
+function failed(status: ConverterStatus): ConverterView {
+    const { CanInstall, Why } = status;
     const why = withoutStop(Why);
 
     return {
         ...view(why ? 'ConverterFailed' : 'ConverterFailedNoReason', why ? [ why ] : [],
-            { action: 'install', disabled: !CanInstall }, { action: 'test' }),
+            { action: 'install', disabled: !CanInstall }, { action: 'test' }, remove(status)),
         isFailure: true
     };
 }

@@ -170,6 +170,8 @@ export interface ConverterStatus {
     /** While downloading: how many of the DownloadBytes are here */
     Done: number | null
     CanInstall: boolean
+    /** There is a downloaded FFmpeg that can be removed, whether it is in use or not */
+    Added: boolean
     Why: string | null
 }
 

@@ -13,6 +13,7 @@ const STATUS: ConverterStatus = {
     InstalledBytes: 5_200_000,
     Done: null,
     CanInstall: true,
+    Added: false,
     Why: null
 };
 
@@ -52,7 +53,7 @@ describe('getConverterView', () => {
     });
 
     it('can remove only what it added', () => {
-        expect(show({ State: 'ready', Source: 'added', Version: '8.1' }))
+        expect(show({ State: 'ready', Source: 'added', Version: '8.1', Added: true }))
             .toEqual([ 'Installed and working. Version 8.1.', 'test remove' ]);
         expect(show({ State: 'ready', Source: 'system', Version: '8.1' })).toEqual([
             'Using the FFmpeg already on this computer (version 8.1). Nothing was downloaded.',
@@ -64,8 +65,12 @@ describe('getConverterView', () => {
 
     it('says why it did not work, and offers what may help', () => {
         expect(show({ State: 'failed', Why: 'the download broke off.' }))
-            .toEqual([ 'It did not work: the download broke off.', 'install test' ]);
-        expect(show({ State: 'failed', CanInstall: false })).toEqual([ 'It did not work.', 'install- test' ]);
+            .toEqual([ 'It did not work: the download broke off.', 'install test remove-' ]);
+        expect(show({ State: 'failed', CanInstall: false })).toEqual([ 'It did not work.', 'install- test remove-' ]);
+    });
+
+    it('offers to remove a downloaded one that does not work', () => {
+        expect(show({ State: 'failed', Added: true })[1]).toBe('install test remove');
     });
 
     it('passes on what the server says while the converter keeps working', () => {
