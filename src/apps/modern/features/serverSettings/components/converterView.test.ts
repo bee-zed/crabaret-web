@@ -95,6 +95,19 @@ describe('getConverterView', () => {
         expect(getConverterView(STATUS, false).about).toBeUndefined();
     });
 
+    it('asks before removing, and says only what is true', () => {
+        const removal = (status: Partial<ConverterStatus>) => getConverterView({ ...STATUS, ...status }, false).removal
+            .map(key => (en as Record<string, string>)[key]).join(' ');
+
+        expect(removal({ State: 'ready', Source: 'added', Added: true })).toBe(
+            'The downloaded FFmpeg is removed from this server. People who are watching a converted film are stopped. You can install it again.'
+        );
+        expect(removal({ State: 'ready', Source: 'system', Added: true, CanInstall: false })).toBe(
+            'The downloaded FFmpeg is removed from this server. It is not in use, so nobody is stopped.'
+        );
+        expect(removal({ State: 'failed', Added: true })).toContain('nobody is stopped. You can install it again.');
+    });
+
     it('passes on what the server says while the converter keeps working', () => {
         const status: ConverterStatus = { ...STATUS, State: 'ready', Source: 'system', Why: 'the download broke off' };
 

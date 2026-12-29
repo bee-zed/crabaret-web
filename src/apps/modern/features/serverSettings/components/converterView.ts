@@ -21,15 +21,25 @@ export interface ConverterView {
     aside?: string
     /** Where FFmpeg's source code and licence are */
     about?: string
+    /** The sentences that ask before Remove goes ahead */
+    removal: string[]
 }
 
-const view = (text: string, values: ConverterView['values'], ...buttons: ConverterButton[]): ConverterView => (
+type StateView = Omit<ConverterView, 'about' | 'removal'>;
+
+const view = (text: string, values: ConverterView['values'], ...buttons: ConverterButton[]): StateView => (
     { text, values, buttons }
 );
 
+/* People are stopped only while it is the downloaded one that converts. It can be had again only with a build. */
+const removal = ({ Source, CanInstall }: ConverterStatus) => [
+    Source === 'added' ? 'ConverterRemoveInUse' : 'ConverterRemoveUnused',
+    ...(CanInstall ? [ 'ConverterRemoveAgain' ] : [])
+];
+
 const remove = ({ Added }: ConverterStatus): ConverterButton => ({ action: 'remove', disabled: !Added });
 
-function notInstalled(status: ConverterStatus): ConverterView {
+function notInstalled(status: ConverterStatus): StateView {
     const { CanInstall, DownloadBytes, InstalledBytes } = status;
     if (!CanInstall) return view('ConverterNoDownload', [], { action: 'install', disabled: true });
 
@@ -52,7 +62,7 @@ function readyText({ Source, Added, Configured }: ConverterStatus) {
     return Configured ? 'ConverterReadyConfigured' : 'ConverterReadyKept';
 }
 
-function ready(status: ConverterStatus): ConverterView {
+function ready(status: ConverterStatus): StateView {
     const { Source, Version, Added, Why } = status;
     const isSystem = Source === 'system';
     const key = readyText(status);
@@ -65,7 +75,7 @@ function ready(status: ConverterStatus): ConverterView {
     };
 }
 
-function failed(status: ConverterStatus): ConverterView {
+function failed(status: ConverterStatus): StateView {
     const { CanInstall, Why } = status;
     const why = withoutStop(Why);
 
@@ -81,10 +91,10 @@ function failed(status: ConverterStatus): ConverterView {
  * @param isOnPhone - whether the server runs on a phone, which converts by itself
  */
 export function getConverterView(status: ConverterStatus, isOnPhone: boolean): ConverterView {
-    return { ...getStateView(status, isOnPhone), about: status.About ?? undefined };
+    return { ...getStateView(status, isOnPhone), about: status.About ?? undefined, removal: removal(status) };
 }
 
-function getStateView(status: ConverterStatus, isOnPhone: boolean): ConverterView {
+function getStateView(status: ConverterStatus, isOnPhone: boolean): StateView {
     const { State, Done, DownloadBytes } = status;
 
     switch (State) {

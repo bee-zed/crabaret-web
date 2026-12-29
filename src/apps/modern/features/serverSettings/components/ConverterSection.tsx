@@ -6,8 +6,9 @@ import LinearProgress from '@mui/material/LinearProgress';
 import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import React, { type FC, useCallback } from 'react';
+import React, { type FC, useCallback, useState } from 'react';
 
+import ConfirmDialog from 'components/ConfirmDialog';
 import globalize from 'lib/globalize';
 
 import { type ConverterAction, getErrorText, useConverter, useConverterAction } from '../useServerSettings';
@@ -46,11 +47,23 @@ const ActionButton: FC<ActionButtonProps> = ({ action, disabled, busy, onPress }
 const ConverterSection: FC<{ isOnPhone: boolean }> = ({ isOnPhone }) => {
     const { data: status, error: loadError } = useConverter();
     const { mutate, error: actionError, isPending, variables } = useConverterAction();
+    const [ isAsking, setIsAsking ] = useState(false);
+
+    // Removing stops films, so it is asked about first
+    const onPress = useCallback((action: ConverterAction) => {
+        if (action === 'remove') setIsAsking(true);
+        else mutate(action);
+    }, [ mutate ]);
+    const onKeep = useCallback(() => setIsAsking(false), []);
+    const onRemove = useCallback(() => {
+        setIsAsking(false);
+        mutate('remove');
+    }, [ mutate ]);
 
     // Also on servers from before the converter
     if (!status) return loadError ? <Alert severity='error'>{getErrorText(loadError)}</Alert> : null;
 
-    const { text, values, buttons, progress, note, isFailure, aside, about } = getConverterView(status, isOnPhone);
+    const { text, values, buttons, progress, note, isFailure, aside, about, removal } = getConverterView(status, isOnPhone);
     const message = globalize.translate(text, ...values);
     const title = globalize.translate('ConverterTitle');
 
@@ -80,7 +93,7 @@ const ConverterSection: FC<{ isOnPhone: boolean }> = ({ isOnPhone }) => {
                         action={button.action}
                         disabled={button.disabled || isPending}
                         busy={button.busy || (isPending && variables === button.action)}
-                        onPress={mutate}
+                        onPress={onPress}
                     />
                 ))}
             </Stack>
@@ -92,6 +105,15 @@ const ConverterSection: FC<{ isOnPhone: boolean }> = ({ isOnPhone }) => {
                     </Link>
                 </Typography>
             )}
+            <ConfirmDialog
+                open={isAsking}
+                title={globalize.translate('ConverterRemove')}
+                text={removal.map(key => globalize.translate(key)).join(' ')}
+                confirmButtonText={globalize.translate('Remove')}
+                confirmButtonColor='error'
+                onCancel={onKeep}
+                onConfirm={onRemove}
+            />
             <Divider />
         </Stack>
     );
