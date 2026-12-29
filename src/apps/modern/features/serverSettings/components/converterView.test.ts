@@ -65,10 +65,7 @@ describe('getConverterView', () => {
     it('says why it did not work, and offers what may help', () => {
         expect(show({ State: 'failed', Why: 'the download broke off.' }))
             .toEqual([ 'It did not work: the download broke off.', 'install test' ]);
-        expect(show({ State: 'failed', Source: 'added', Why: 'it does not start' }))
-            .toEqual([ 'It did not work: it does not start.', 'test remove' ]);
-        expect(show({ State: 'failed', Source: 'system' })).toEqual([ 'It did not work.', 'install test' ]);
-        expect(show({ State: 'failed', Source: 'system', CanInstall: false })[1]).toBe('test');
+        expect(show({ State: 'failed', CanInstall: false })).toEqual([ 'It did not work.', 'install- test' ]);
     });
 
     it('passes on what the server says while the converter keeps working', () => {

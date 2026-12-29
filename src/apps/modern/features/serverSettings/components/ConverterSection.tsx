@@ -59,9 +59,12 @@ const ConverterSection: FC<{ isOnPhone: boolean }> = ({ isOnPhone }) => {
         <Stack component='section' spacing={2} sx={{ alignItems: 'stretch' }}>
             <Typography variant='h2'>{title}</Typography>
             <Typography>{globalize.translate('ConverterHelp')}</Typography>
-            {isFailure ? <Alert severity='warning'>{message}</Alert> : <Typography role='status'>{message}</Typography>}
+            {isFailure ?
+                // The server's reason may name a long file
+                <Alert severity='warning' sx={{ overflowWrap: 'anywhere' }}>{message}</Alert> :
+                <Typography role='status'>{message}</Typography>}
             {aside && (
-                <Typography variant='body2' color='text.secondary'>{globalize.translate('ConverterAside', aside)}</Typography>
+                <Typography variant='body2' color='text.secondary' sx={{ overflowWrap: 'anywhere' }}>{globalize.translate('ConverterAside', aside)}</Typography>
             )}
             {progress !== undefined && (
                 <LinearProgress

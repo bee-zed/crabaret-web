@@ -52,15 +52,15 @@ function ready({ Source, Version, Why }: ConverterStatus): ConverterView {
     };
 }
 
-function failed({ CanInstall, Source, Why }: ConverterStatus): ConverterView {
+/* The server does not say in this state where an FFmpeg came from, so there is nothing to remove by */
+function failed({ CanInstall, Why }: ConverterStatus): ConverterView {
     const why = withoutStop(Why);
-    const buttons: ConverterButton[] = [];
-    if (CanInstall && Source !== 'added') buttons.push({ action: 'install' });
-    // What was wrong may have been put right on the computer
-    buttons.push({ action: 'test' });
-    if (Source === 'added') buttons.push({ action: 'remove' });
 
-    return { ...view(why ? 'ConverterFailed' : 'ConverterFailedNoReason', why ? [ why ] : [], ...buttons), isFailure: true };
+    return {
+        ...view(why ? 'ConverterFailed' : 'ConverterFailedNoReason', why ? [ why ] : [],
+            { action: 'install', disabled: !CanInstall }, { action: 'test' }),
+        isFailure: true
+    };
 }
 
 /**
