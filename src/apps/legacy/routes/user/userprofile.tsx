@@ -133,7 +133,9 @@ const UserProfile: FunctionComponent = () => {
         };
 
         const onDeleteImageClick = function () {
-            if (!userId) {
+            // The account menu opens one's own profile without an id in the address
+            const shownUserId = user?.Id;
+            if (!shownUserId) {
                 console.error('[userprofile] missing user id');
                 return;
             }
@@ -143,7 +145,7 @@ const UserProfile: FunctionComponent = () => {
                 globalize.translate('DeleteImage')
             ).then(function () {
                 loading.show();
-                getImageApi(api!).deleteUserImage({ userId })
+                getImageApi(api!).deleteUserImage({ userId: shownUserId })
                     .then(() => {
                         void queryClient.invalidateQueries({
                             queryKey: ['User']
