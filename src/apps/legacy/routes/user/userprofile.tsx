@@ -122,6 +122,7 @@ const UserProfile: FunctionComponent = () => {
                     });
                 } catch (err) {
                     console.error('[userprofile] failed to upload image', err);
+                    toast(globalize.translate('ImageUploadFailed'));
                 }
             };
 
@@ -150,6 +151,7 @@ const UserProfile: FunctionComponent = () => {
                     })
                     .catch(err => {
                         console.error('[userprofile] failed to delete image', err);
+                        toast(globalize.translate('ImageDeleteFailed'));
                     })
                     .finally(() => {
                         loading.hide();
