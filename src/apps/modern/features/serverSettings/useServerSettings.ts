@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Api } from '@jellyfin/sdk';
 import { isAxiosError, type Method } from 'axios';
+import { useEffect } from 'react';
 
 import { QUERY_KEY as SYSTEM_INFO_QUERY_KEY } from 'hooks/useSystemInfo';
 import { useApi } from 'hooks/useApi';
@@ -152,6 +153,74 @@ export const useServerFolders = (path: string, isEnabled: boolean) => {
         enabled: !!api && isEnabled,
         retry: false,
         staleTime: 0
+    });
+};
+
+/** The converter add-on: an FFmpeg that converts a film's sound */
+export interface ConverterStatus {
+    State: 'unavailable' | 'absent' | 'downloading' | 'testing' | 'ready' | 'failed'
+    /** Already on the computer, or added from here */
+    Source: 'system' | 'added' | null
+    Version: string | null
+    DownloadBytes: number | null
+    InstalledBytes: number | null
+    /** While downloading: how many of the DownloadBytes are here */
+    Done: number | null
+    CanInstall: boolean
+    Why: string | null
+}
+
+export type ConverterAction = 'install' | 'test' | 'remove';
+
+const CONVERTER_KEY = 'Converter';
+
+const CONVERTER_CALLS: Record<ConverterAction, [ Method, string ]> = {
+    install: [ 'POST', '/Crabaret/Converter/Install' ],
+    test: [ 'POST', '/Crabaret/Converter/Test' ],
+    remove: [ 'DELETE', '/Crabaret/Converter' ]
+};
+
+/** Null on servers from before the converter. Only for administrators. */
+export const useConverter = () => {
+    const { api } = useApi();
+    const queryClient = useQueryClient();
+
+    const query = useQuery({
+        queryKey: [ CONVERTER_KEY ],
+        queryFn: async () => {
+            try {
+                return await call<ConverterStatus>(api!, 'GET', '/Crabaret/Converter');
+            } catch (e) {
+                if (isAxiosError(e) && e.response?.status === 404) return null;
+                throw e;
+            }
+        },
+        enabled: !!api,
+        retry: false,
+        // Followed only while something is happening
+        refetchInterval: ({ state: { data } }) => (
+            data?.State === 'downloading' || data?.State === 'testing' ? 1000 : false
+        )
+    });
+
+    // What can be converted, as the settings say it, changes with the converter
+    const state = query.data?.State;
+    useEffect(() => {
+        if (state) void queryClient.invalidateQueries({ queryKey: [ QUERY_KEY ] });
+    }, [ state, queryClient ]);
+
+    return query;
+};
+
+export const useConverterAction = () => {
+    const { api } = useApi();
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: (action: ConverterAction) => call(api!, ...CONVERTER_CALLS[action]),
+        onSettled: () => Promise.all([ CONVERTER_KEY, QUERY_KEY ].map(key => (
+            queryClient.invalidateQueries({ queryKey: [ key ] })
+        )))
     });
 };
 
