@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-import { askPastSkippedSounds } from './skippedSounds';
+import { askPastSkipped, askPastSkippedSounds } from './skippedSounds';
 
 const FIREFOX = { firefox: true };
 const PLACE = { Condition: 'Equals' as const, Property: 'IsSecondaryAudio' as const, Value: 'false' };
@@ -37,6 +37,7 @@ describe('askPastSkippedSounds', () => {
         const again = ask([first, 'aac']);
 
         expect(again?.AudioStreamIndex).toBe(2);
+        expect(again?.DeviceProfile?.TranscodingProfiles).toEqual([]);
         expect(again?.DeviceProfile?.CodecProfiles).toEqual([
             { Type: 'VideoAudio', Codec: 'aac', Conditions: [] },
             { Type: 'VideoAudio', Conditions: [CHANNELS] },
@@ -85,5 +86,68 @@ describe('askPastSkippedSounds', () => {
         const fine = { ...refused(['ac3', 'aac']), ErrorCode: undefined };
 
         expect(askPastSkippedSounds(FIREFOX, { DeviceProfile: profile() }, fine)).toBeUndefined();
+    });
+});
+
+/** The film's sound would be converted: how a server with a converter answers */
+const converted = (sounds: string[]) => {
+    const answer = refused(sounds);
+    return {
+        ...answer,
+        ErrorCode: undefined,
+        PlaySessionId: 'first',
+        MediaSources: [{ ...answer.MediaSources[0], SoundOnly: true, SupportsDirectPlay: false }]
+    };
+};
+const direct = { PlaySessionId: 'second', MediaSources: [{ SupportsDirectPlay: true }] };
+
+/** What the player gets, and what is given back, when the server answers in this order */
+async function play(sounds: string[], ...answers: object[]) {
+    const server = vi.fn();
+    answers.forEach(answer => {
+        if (answer instanceof Error) server.mockRejectedValueOnce(answer);
+        else server.mockResolvedValueOnce(answer);
+    });
+    const giveBack = vi.fn().mockResolvedValue(undefined);
+    const got = await askPastSkipped(FIREFOX, { DeviceProfile: profile() }, server, giveBack);
+    return { got, asked: server.mock.calls.length, givenBack: giveBack.mock.calls.flat() };
+}
+
+describe('askPastSkipped', () => {
+    it('plays the film as it is rather than converted, and gives the converter back', async () => {
+        const result = await play(['ac3', 'aac'], converted(['ac3', 'aac']), direct);
+
+        expect(result).toEqual({ got: direct, asked: 2, givenBack: ['first'] });
+    });
+
+    it('keeps the converted answer when the second one is not direct play', async () => {
+        const first = converted(['ac3', 'aac']);
+
+        for (const second of [
+            { MediaSources: [{ SupportsDirectPlay: false }] },
+            { ...direct, ErrorCode: 'NoCompatibleStream' },
+            new Error('the server is gone')
+        ]) {
+            expect(await play(['ac3', 'aac'], first, second)).toEqual({ got: first, asked: 2, givenBack: [] });
+        }
+    });
+
+    it('does not ask again for a converted sound that nothing playable stands in for', async () => {
+        const first = converted(['aac', 'ac3']);
+
+        expect(await play(['aac', 'ac3'], first)).toEqual({ got: first, asked: 1, givenBack: [] });
+    });
+
+    it.each(['NoCompatibleStream', 'RateLimitExceeded'])('asks again after %s, with nothing to give back', async (code) => {
+        const first = { ...refused(['ac3', 'aac']), ErrorCode: code, PlaySessionId: 'first' };
+
+        expect(await play(['ac3', 'aac'], first, direct)).toEqual({ got: direct, asked: 2, givenBack: [] });
+    });
+
+    it('plays it even if the converter cannot be given back', async () => {
+        const server = vi.fn().mockResolvedValueOnce(converted(['ac3', 'aac'])).mockResolvedValueOnce(direct);
+        const giveBack = vi.fn().mockRejectedValue(new Error('no'));
+
+        expect(await askPastSkipped(FIREFOX, { DeviceProfile: profile() }, server, giveBack)).toBe(direct);
     });
 });

@@ -41,7 +41,7 @@ import { getSmallerVersion, setSmallerVersion } from 'utils/smallerVersion';
 import { chooseTrack, getNextTrack, getTrackChoices, settleWishes } from 'utils/trackChoice';
 import { bindSkipSegment } from './skipsegment.ts';
 import { getUnplayableSound } from './unplayableSound';
-import { askPastSkippedSounds } from './skippedSounds';
+import { askPastSkipped } from './skippedSounds';
 import browser from '../../scripts/browser';
 import * as bitrateTest from 'utils/bitrateTest';
 
@@ -521,15 +521,9 @@ async function getPlaybackInfo(player, apiClient, item, deviceProfile, mediaSour
 
     const ask = async dto => (await getMediaInfoApi(api).getPostedPlaybackInfo({ itemId: itemId, playbackInfoDto: dto })).data;
 
-    // Firefox may be refused a sound it would play: see skippedSounds
-    const askForFilm = async () => {
-        const answer = await ask(query);
-        const again = askPastSkippedSounds(browser, query, answer);
-        if (!again) return answer;
-
-        const second = await ask(again);
-        return second.ErrorCode ? answer : second;
-    };
+    // Firefox may be refused a sound it would play, or offered to have it converted: see skippedSounds
+    const askForFilm = () => askPastSkipped(browser, query, ask,
+        playSessionId => apiClient.stopActiveEncodings(playSessionId));
 
     const smaller = options.isPlayback && item.MediaType === 'Video' ? getSmallerVersion() : 0;
     if (!smaller) return askForFilm();
