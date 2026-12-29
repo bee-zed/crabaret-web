@@ -570,6 +570,8 @@ html.modernShell {
 
 .uiAvatar {
     display: inline-grid;
+    // One cell of the avatar's own size: a tall picture is cut to it, not laid out taller
+    grid-template: 100% / 100%;
     flex-shrink: 0;
     overflow: hidden;
     place-items: center;
