@@ -16,6 +16,15 @@ describe('getUnplayableSound', () => {
             .toEqual({ format: 'FLAC', reason: 'converting while watching is turned off in Settings' });
     });
 
+    it.each([
+        'the converter is not installed; an administrator can add it in Settings',
+        'the FFmpeg on this computer cannot read its EAC3 sound',
+        'it can only convert the sound here, not the picture, its size or this kind of file',
+        'converting while watching is turned off in Settings'
+    ])('passes on the reason "%s"', (reason) => {
+        expect(getUnplayableSound(`${BEGIN}EAC3 sound${MIDDLE}${reason}.`)?.reason).toBe(reason);
+    });
+
     it('says nothing when the sound is not alone to blame', () => {
         expect(getUnplayableSound(`${BEGIN}HEVC video or EAC3 sound${MIDDLE}it has no picture.`)).toBeUndefined();
         expect(getUnplayableSound(`This device cannot play this film (HEVC video, EAC3 sound)${MIDDLE}x.`)).toBeUndefined();
