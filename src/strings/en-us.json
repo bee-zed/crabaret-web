@@ -2063,6 +2063,7 @@
     "FolderRemove": "Remove {0}",
     "FolderRemoveHelp": "It disappears from the server. The files stay where they are.",
     "LibraryAdd": "Add a library",
+    "FavoriteVideos": "Favorite videos",
     "KindHomeVideos": "Home videos",
     "KindMusicVideos": "Music videos",
     "KindMixed": "Mixed movies and shows",

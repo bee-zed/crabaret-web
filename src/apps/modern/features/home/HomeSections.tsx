@@ -108,15 +108,16 @@ const LATEST_EXCLUDED: string[] = [ CollectionType.Playlists, CollectionType.Liv
 const ROW_SIZE = 20;
 const FILMS_AND_SERIES = [ BaseItemKind.Movie, BaseItemKind.Series ];
 
-/** Films and series marked as favourites */
-const FavoritesRow: FC = () => {
+const VIDEOS = [ BaseItemKind.Video, BaseItemKind.MusicVideo ];
+
+const useFavorites = (types: BaseItemKind[]) => {
     const { api, user } = useApi();
-    const { data } = useQuery({
-        queryKey: [ 'User', user?.Id, 'Items', 'HomeFavorites' ],
+    return useQuery({
+        queryKey: [ 'User', user?.Id, 'Items', 'HomeFavorites', types ],
         enabled: !!api && !!user?.Id,
         queryFn: async ({ signal }) => (await getLibraryApi(api!).getItems({
             userId: user!.Id!,
-            includeItemTypes: FILMS_AND_SERIES,
+            includeItemTypes: types,
             filters: [ ItemFilter.IsFavorite ],
             recursive: true,
             sortBy: [ ItemSortBy.SortName ],
@@ -125,9 +126,20 @@ const FavoritesRow: FC = () => {
             imageTypeLimit: 1,
             enableImageTypes: IMAGE_TYPES
         }, { signal })).data.Items ?? []
-    });
+    }).data;
+};
 
-    return <MediaRow title={globalize.translate('Favorites')} moreTo='/home?tab=1' items={data} shape='poster' />;
+/** What is marked as a favourite: films and series on posters, then home and music videos on wide cards */
+const FavoritesRows: FC = () => {
+    const films = useFavorites(FILMS_AND_SERIES);
+    const videos = useFavorites(VIDEOS);
+
+    return (
+        <>
+            <MediaRow title={globalize.translate('Favorites')} moreTo='/home?tab=1' items={films} shape='poster' />
+            <MediaRow title={globalize.translate('FavoriteVideos')} moreTo='/home?tab=1' items={videos} shape='landscape' />
+        </>
+    );
 };
 
 const MORE_KINDS: Partial<Record<string, BaseItemKind>> = {
@@ -353,7 +365,7 @@ const HomeSections: FC = () => {
                     case HomeSectionType.LatestMedia:
                         return (
                             <React.Fragment key={key}>
-                                <FavoritesRow />
+                                <FavoritesRows />
                                 {views
                                     .filter(v => v.Id && !excluded.includes(v.Id) && !LATEST_EXCLUDED.includes(v.CollectionType ?? ''))
                                     .map(view => <LatestRow key={view.Id} view={view} />)}
