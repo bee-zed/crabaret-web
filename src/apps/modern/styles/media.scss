@@ -119,8 +119,11 @@
 
     span {
         display: -webkit-box;
+        max-width: 100%;
         overflow: hidden;
         color: var(--ui-muted);
+        // A file's name can be one long word
+        overflow-wrap: anywhere;
         -webkit-box-orient: vertical;
         -webkit-line-clamp: 3;
     }
