@@ -13,7 +13,8 @@ export interface ServerFolder {
     /** Missing on servers from before users could be limited to folders */
     id?: string
     name: string
-    kind: 'movies' | 'tvshows'
+    /** A LibraryKind, or one that a newer server knows */
+    kind: string
     /** The first folder */
     path: string
     /** All folders, the first one first. Missing on servers from before a library could have several. */

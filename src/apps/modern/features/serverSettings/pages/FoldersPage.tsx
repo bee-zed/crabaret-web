@@ -19,6 +19,7 @@ import globalize from 'lib/globalize';
 
 import AddFolderDialog from '../components/AddFolderDialog';
 import SettingsPage from '../components/SettingsPage';
+import { getKindName } from '../libraryKinds';
 import { getErrorText, type ServerFolder, type ServerSettings, useSaveServerSettings, useScanFolders } from '../useServerSettings';
 
 /** What tells libraries apart. Servers from before libraries had ids have the folder only. */
@@ -57,7 +58,7 @@ interface LibraryItemProps {
 const LibraryItem: FC<LibraryItemProps> = ({ library, disabled, onAddFolder, onRemoveFolder, onRemove }) => {
     const onAddClick = useCallback(() => onAddFolder(library), [ library, onAddFolder ]);
     const onRemoveClick = useCallback(() => onRemove(library), [ library, onRemove ]);
-    const kind = globalize.translate(library.kind === 'movies' ? 'Movies' : 'Shows');
+    const kind = getKindName(library.kind, key => globalize.translate(key));
     const paths = library.paths ?? [ library.path ];
 
     return (
