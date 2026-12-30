@@ -19,7 +19,7 @@ import React, { type ChangeEvent, type FC, useCallback, useState } from 'react';
 
 import globalize from 'lib/globalize';
 
-import { getKindHelpKey, getKindName, LIBRARY_KINDS, type LibraryKind, newLibrary } from '../libraryKinds';
+import { getKindHelpKey, getKindName, guessKind, LIBRARY_KINDS, type LibraryKind, newLibrary } from '../libraryKinds';
 import { getErrorText, type ServerFolder, useServerFolders } from '../useServerSettings';
 
 interface FolderRowProps {
@@ -66,7 +66,7 @@ const AddFolderDialog: FC<AddFolderDialogProps> = ({ isSaving, error, library, o
         }
         setChosen(data.path);
         setName(data.path.split(/[\\/]/).filter(Boolean).pop() ?? '');
-        setKind(/tv|show|serie/i.test(data.path) ? 'tvshows' : 'movies');
+        setKind(guessKind(data.path));
     }, [ data, library, onAdd ]);
     const onBack = useCallback(() => setChosen(undefined), []);
     const onNameChange = useCallback((e: ChangeEvent<HTMLInputElement>) => setName(e.target.value), []);

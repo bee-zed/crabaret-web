@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import strings from 'strings/en-us.json';
 
-import { getKindHelpKey, getKindName, LIBRARY_KINDS, newLibrary } from './libraryKinds';
+import { getKindHelpKey, getKindName, guessKind, LIBRARY_KINDS, newLibrary } from './libraryKinds';
 
 const translate = (key: string) => (strings as Record<string, string>)[key] ?? `missing ${key}`;
 
@@ -37,5 +37,25 @@ describe('newLibrary', () => {
     it('sends the trimmed name, the kind the server knows it by and the folder', () => {
         expect(newLibrary(' Holidays ', 'homevideos', '/media/Holidays')).toEqual({ name: 'Holidays', kind: 'homevideos', path: '/media/Holidays' });
         expect(LIBRARY_KINDS).toEqual([ 'movies', 'tvshows', 'homevideos', 'musicvideos', 'mixed' ]);
+    });
+});
+
+describe('guessKind', () => {
+    it.each([
+        [ '/media/HomeVideos', 'homevideos' ],
+        [ '/media/Home Movies', 'homevideos' ],
+        [ 'D:\\home_video', 'homevideos' ],
+        [ '/media/Music Videos', 'musicvideos' ],
+        [ '/media/music-video', 'musicvideos' ],
+        [ '/media/Music Videos/TV', 'musicvideos' ],
+        [ '/media/TV Shows', 'tvshows' ],
+        [ '/media/Series', 'tvshows' ],
+        [ '/home/anna/Movies', 'movies' ],
+        [ '/home/movies', 'movies' ],
+        [ '/home/videos', 'movies' ],
+        [ '/media/Music/Videos', 'movies' ],
+        [ '/media/Mixed', 'movies' ]
+    ])('takes %s for %s', (path, kind) => {
+        expect(guessKind(path)).toBe(kind);
     });
 });

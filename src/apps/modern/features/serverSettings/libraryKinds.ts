@@ -23,3 +23,13 @@ export const getKindHelpKey = (kind: LibraryKind) => KINDS[kind].help;
 
 /** What is sent to the server for a new library */
 export const newLibrary = (name: string, kind: LibraryKind, path: string) => ({ name: name.trim(), kind, path });
+
+/**
+ * The kind a folder probably is, from its path. Mixed is never guessed. The two words may not be split by a slash:
+ * /home/videos and /home/movies are ordinary folders of a computer.
+ */
+export const guessKind = (path: string): LibraryKind => {
+    if (/home[ _.-]?(video|movie)s?/i.test(path)) return 'homevideos';
+    if (/music[ _.-]?videos?/i.test(path)) return 'musicvideos';
+    return /tv|show|serie/i.test(path) ? 'tvshows' : 'movies';
+};
