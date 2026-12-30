@@ -25,6 +25,7 @@ import { ServerConnections } from 'lib/jellyfin-apiclient';
 import { currentSettings as userSettings } from 'scripts/settings/userSettings';
 import { toIsoDateOnlyString } from 'utils/date';
 
+import { getLatestShape } from './latestShape';
 import { getMoreAddress, placeRows } from './serverRows';
 import { useBecauseYouWatched } from './useBecauseYouWatched';
 import { useServerRows } from './useServerRows';
@@ -270,7 +271,7 @@ const LatestRow: FC<{ view: BaseItemDto }> = ({ view }) => {
                 moreTo={moreTo}
                 items={data}
                 isLoading={isPending}
-                shape={isMusic ? 'square' : 'poster'}
+                shape={getLatestShape(view.CollectionType)}
             />
             {data && <MoreRow view={view} shown={data} />}
         </>
