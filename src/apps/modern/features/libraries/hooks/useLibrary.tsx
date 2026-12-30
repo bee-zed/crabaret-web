@@ -46,7 +46,9 @@ export const LibraryProvider: FC<PropsWithChildren<unknown>> = ({ children }) =>
 
     // Local storage requires the view type to be known upfront so default to movies if unknown
     const settingsViewType = viewType ?? LibraryTab.Movies;
-    const [viewSettings, setViewSettings] = useAddressedViewSettings(settingsViewType, settingsKey, !!viewType);
+    const [viewSettings, setViewSettings] = useAddressedViewSettings(
+        settingsViewType, settingsKey, !!viewType, collectionType
+    );
 
     const itemsResult = useGetItemsViewByType(
         viewType,

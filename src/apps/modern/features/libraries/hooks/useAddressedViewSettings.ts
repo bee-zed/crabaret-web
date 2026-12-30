@@ -1,3 +1,4 @@
+import type { CollectionType } from '@jellyfin/sdk/lib/generated-client/models/collection-type';
 import { type SetStateAction, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
@@ -48,9 +49,17 @@ const useStoredSettings = (key: string, defaults: LibraryViewSettings) => {
  * A library tab's settings. Sort order, filters, letter and page stand in the address. The last choice is kept, and
  * applies when the address says nothing; it is then written into the address.
  */
-export const useAddressedViewSettings = (viewType: LibraryTab, settingsKey: ParentId, isKnownView: boolean) => {
+export const useAddressedViewSettings = (
+    viewType: LibraryTab,
+    settingsKey: ParentId,
+    isKnownView: boolean,
+    collectionType?: CollectionType
+) => {
     const [ params, setParams ] = useSearchParams();
-    const defaults = useMemo(() => getDefaultLibraryViewSettings(viewType), [ viewType ]);
+    const defaults = useMemo(
+        () => getDefaultLibraryViewSettings(viewType, collectionType),
+        [ viewType, collectionType ]
+    );
     const [ stored, setStored ] = useStoredSettings(getSettingsKey(viewType, settingsKey), defaults);
     const pageSize = Number(userSettings.libraryPageSize(undefined)) || 0;
     const isAddressed = isKnownView && !UNADDRESSED.includes(viewType);

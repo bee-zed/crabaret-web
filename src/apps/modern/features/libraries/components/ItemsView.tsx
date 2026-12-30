@@ -51,7 +51,7 @@ const ItemsView: FC = () => {
         setViewSettings
     } = useLibrary();
     const viewType = content?.viewType ?? LibraryTab.Movies;
-    const libraryViewSettings = viewSettings ?? getDefaultLibraryViewSettings(viewType);
+    const libraryViewSettings = viewSettings ?? getDefaultLibraryViewSettings(viewType, collectionType);
     const setLibraryViewSettings = useMemo(
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         () => setViewSettings ?? ((action: SetStateAction<LibraryViewSettings>) => { /* no-op */ }),

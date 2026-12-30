@@ -52,7 +52,7 @@ const LibraryToolbar: FC = () => {
         setViewSettings
     } = useLibrary();
     const viewType = content?.viewType ?? LibraryTab.Movies;
-    const libraryViewSettings = viewSettings ?? getDefaultLibraryViewSettings(viewType);
+    const libraryViewSettings = viewSettings ?? getDefaultLibraryViewSettings(viewType, collectionType);
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const setLibraryViewSettings = setViewSettings ?? ((action: SetStateAction<LibraryViewSettings>) => { /* no-op */ });
     const { itemType, isPaginationEnabled, isBtnPlayAllEnabled, isBtnQueueEnabled, isBtnShuffleEnabled, isBtnSortEnabled, isBtnFilterEnabled, isBtnNewCollectionEnabled, isBtnNewPlaylistEnabled, isBtnGridListEnabled } = content ?? {};
