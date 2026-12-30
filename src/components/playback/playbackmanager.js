@@ -15,6 +15,7 @@ import appSettings from '../../scripts/settings/appSettings';
 import itemHelper from '../itemHelper';
 import { pluginManager } from '../pluginManager';
 import PlayQueueManager from './playqueuemanager';
+import { getHomeVideoQueue } from './homeVideoQueue';
 import * as userSettings from '../../scripts/settings/userSettings';
 import globalize from '../../lib/globalize';
 import loading from '../loading/loading';
@@ -2045,16 +2046,16 @@ export class PlaybackManager {
                     return Promise.resolve(result);
                 });
             } else if (firstItem.IsFolder && firstItem.CollectionType === 'homevideos') {
-                return getItemsForPlayback(serverId, {
+                return getHomeVideoQueue(mediaType => getItemsForPlayback(serverId, {
                     parentId: firstItem.Id,
                     filters: [ItemFilter.IsNotFolder],
                     recursive: true,
                     sortBy: [options.shuffle ? ItemSortBy.Random : ItemSortBy.SortName],
-                    // Only include Photos because we do not handle mixed queues currently
-                    mediaTypes: [MediaType.Photo],
+                    // One media type at a time because we do not handle mixed queues currently
+                    mediaTypes: [mediaType],
                     limit: UNLIMITED_ITEMS,
                     ...queryOptions
-                });
+                }));
             } else if (firstItem.IsFolder && firstItem.CollectionType === 'musicvideos') {
                 return getItemsForPlayback(serverId, {
                     parentId: firstItem.Id,
