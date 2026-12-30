@@ -1,10 +1,10 @@
 /** The kinds of library a Crabaret server knows, with the words that name them */
 const KINDS = {
-    movies: { name: 'Movies' },
-    tvshows: { name: 'Shows' },
-    homevideos: { name: 'KindHomeVideos' },
-    musicvideos: { name: 'KindMusicVideos' },
-    mixed: { name: 'KindMixed' }
+    movies: { name: 'Movies', help: 'KindMoviesHelp' },
+    tvshows: { name: 'Shows', help: 'KindShowsHelp' },
+    homevideos: { name: 'KindHomeVideos', help: 'KindHomeVideosHelp' },
+    musicvideos: { name: 'KindMusicVideos', help: 'KindMusicVideosHelp' },
+    mixed: { name: 'KindMixed', help: 'KindMixedHelp' }
 };
 
 export type LibraryKind = keyof typeof KINDS;
@@ -17,3 +17,9 @@ const isKnownKind = (kind: string): kind is LibraryKind => Object.prototype.hasO
 export const getKindName = (kind: string, translate: (key: string) => string) => (
     isKnownKind(kind) ? translate(KINDS[kind].name) : kind
 );
+
+/** The line under the choice of kind, saying what the kind does */
+export const getKindHelpKey = (kind: LibraryKind) => KINDS[kind].help;
+
+/** What is sent to the server for a new library */
+export const newLibrary = (name: string, kind: LibraryKind, path: string) => ({ name: name.trim(), kind, path });

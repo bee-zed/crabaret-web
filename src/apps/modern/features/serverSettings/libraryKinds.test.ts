@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import strings from 'strings/en-us.json';
 
-import { getKindName, LIBRARY_KINDS } from './libraryKinds';
+import { getKindHelpKey, getKindName, LIBRARY_KINDS, newLibrary } from './libraryKinds';
 
 const translate = (key: string) => (strings as Record<string, string>)[key] ?? `missing ${key}`;
 
@@ -21,5 +21,21 @@ describe('getKindName', () => {
         expect(getKindName('books', translate)).toBe('books');
         expect(getKindName('constructor', translate)).toBe('constructor');
         expect(getKindName('', translate)).toBe('');
+    });
+});
+
+describe('getKindHelpKey', () => {
+    it('has a line of its own for every kind', () => {
+        const lines = LIBRARY_KINDS.map(kind => translate(getKindHelpKey(kind)));
+
+        expect(new Set(lines).size).toBe(LIBRARY_KINDS.length);
+        expect(lines.filter(line => line.startsWith('missing'))).toEqual([]);
+    });
+});
+
+describe('newLibrary', () => {
+    it('sends the trimmed name, the kind the server knows it by and the folder', () => {
+        expect(newLibrary(' Holidays ', 'homevideos', '/media/Holidays')).toEqual({ name: 'Holidays', kind: 'homevideos', path: '/media/Holidays' });
+        expect(LIBRARY_KINDS).toEqual([ 'movies', 'tvshows', 'homevideos', 'musicvideos', 'mixed' ]);
     });
 });

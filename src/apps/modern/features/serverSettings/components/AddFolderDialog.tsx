@@ -19,6 +19,7 @@ import React, { type ChangeEvent, type FC, useCallback, useState } from 'react';
 
 import globalize from 'lib/globalize';
 
+import { getKindHelpKey, getKindName, LIBRARY_KINDS, type LibraryKind, newLibrary } from '../libraryKinds';
 import { getErrorText, type ServerFolder, useServerFolders } from '../useServerSettings';
 
 interface FolderRowProps {
@@ -54,7 +55,7 @@ const AddFolderDialog: FC<AddFolderDialogProps> = ({ isSaving, error, library, o
     const [ path, setPath ] = useState('');
     const [ chosen, setChosen ] = useState<string>();
     const [ name, setName ] = useState('');
-    const [ kind, setKind ] = useState<ServerFolder['kind']>('movies');
+    const [ kind, setKind ] = useState<LibraryKind>('movies');
     const { data, error: listError, isFetching } = useServerFolders(path, chosen === undefined);
 
     const onChoose = useCallback(() => {
@@ -69,9 +70,9 @@ const AddFolderDialog: FC<AddFolderDialogProps> = ({ isSaving, error, library, o
     }, [ data, library, onAdd ]);
     const onBack = useCallback(() => setChosen(undefined), []);
     const onNameChange = useCallback((e: ChangeEvent<HTMLInputElement>) => setName(e.target.value), []);
-    const onKindChange = useCallback((e: ChangeEvent<HTMLInputElement>) => setKind(e.target.value as ServerFolder['kind']), []);
+    const onKindChange = useCallback((e: ChangeEvent<HTMLInputElement>) => setKind(e.target.value as LibraryKind), []);
     const onSubmit = useCallback(() => {
-        if (chosen) onAdd({ name: name.trim(), kind, path: chosen });
+        if (chosen) onAdd(newLibrary(name, kind, chosen));
     }, [ chosen, kind, name, onAdd ]);
 
     let title = globalize.translate(chosen === undefined ? 'FolderChoose' : 'LibraryAdd');
@@ -98,9 +99,10 @@ const AddFolderDialog: FC<AddFolderDialogProps> = ({ isSaving, error, library, o
                     <Stack spacing={3} sx={{ pt: 1 }}>
                         <Typography color='textSecondary' sx={{ overflowWrap: 'anywhere' }}>{chosen}</Typography>
                         <TextField required label={globalize.translate('LabelName')} value={name} onChange={onNameChange} slotProps={{ htmlInput: { maxLength: 60 } }} />
-                        <TextField select label={globalize.translate('LabelContentType')} value={kind} onChange={onKindChange}>
-                            <MenuItem value='movies'>{globalize.translate('Movies')}</MenuItem>
-                            <MenuItem value='tvshows'>{globalize.translate('Shows')}</MenuItem>
+                        <TextField select label={globalize.translate('LabelContentType')} value={kind} onChange={onKindChange} helperText={globalize.translate(getKindHelpKey(kind))}>
+                            {LIBRARY_KINDS.map(value => (
+                                <MenuItem key={value} value={value}>{getKindName(value, key => globalize.translate(key))}</MenuItem>
+                            ))}
                         </TextField>
                         {!!error && <Alert severity='error'>{getErrorText(error)}</Alert>}
                     </Stack>
