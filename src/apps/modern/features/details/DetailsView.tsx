@@ -12,7 +12,7 @@ import MediaRow from 'apps/modern/components/media/MediaRow';
 import MetaLine from 'apps/modern/components/media/MetaLine';
 import { usePageCrumbs, usePageHero } from 'apps/modern/components/shell/ShellContext';
 import { TitleArt } from 'apps/modern/features/home/Spotlight';
-import { canResume, getArt, getDetailsUrl, getEpisodeLabel } from 'apps/modern/utils/media';
+import { canResume, getArt, getDetailsUrl, getEpisodeLabel, getMusicLabel } from 'apps/modern/utils/media';
 import { playbackManager } from 'components/playback/playbackmanager';
 import { useApi } from 'hooks/useApi';
 import globalize from 'lib/globalize';
@@ -166,6 +166,7 @@ const DetailsView: FC<DetailsViewProps> = ({ item }) => {
     const playable = isSeries ? nextUp : item;
     const cast = (item.People ?? []).filter(p => p.Type !== 'Director' && p.Type !== 'Writer').slice(0, PEOPLE_LIMIT);
     const tagline = item.Taglines?.[0];
+    const musicLabel = getMusicLabel(item);
 
     return (
         <div className='uiPage uiDetails'>
@@ -207,6 +208,7 @@ const DetailsView: FC<DetailsViewProps> = ({ item }) => {
                                 <TitleArt item={item} eager />
                             )}
                         </h1>
+                        {musicLabel && <p className='uiDetailsHero-tagline uiRise'>{musicLabel}</p>}
                         <MetaLine item={seasons ? { ...item, ChildCount: countSeasons(seasons) } : item} showEndsAt hideEpisodeLabel={isEpisode} className='uiRise' />
                         {tagline && <p className='uiDetailsHero-tagline uiRise'>{tagline}</p>}
                         {isSeries && nextUp && (

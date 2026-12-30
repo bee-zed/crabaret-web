@@ -3,7 +3,7 @@ import type { BaseItemDto } from '@jellyfin/sdk/lib/generated-client/models/base
 import { BaseItemKind } from '@jellyfin/sdk/lib/generated-client/models/base-item-kind';
 import { describe, expect, it, vi } from 'vitest';
 
-import { getArt } from './media';
+import { getArt, getMusicLabel } from './media';
 
 // Only the pictures are looked at here: the player and the router stay out
 vi.mock('components/loading/loading', () => ({ default: {} }));
@@ -29,5 +29,20 @@ describe('getArt for a wide card', () => {
 
     it('never takes a film\'s poster for a wide card', () => {
         expect(wide({ Id: 'm', Type: BaseItemKind.Movie, ImageTags: { Primary: 'p' } })).toBeUndefined();
+    });
+});
+
+describe('getMusicLabel', () => {
+    const song = { Type: BaseItemKind.MusicVideo };
+
+    it('names the artists and the album of a music video', () => {
+        expect(getMusicLabel({ ...song, ArtistItems: [ { Name: 'A' }, { Name: 'B' } ], Album: 'First' })).toBe('A, B · First');
+        expect(getMusicLabel({ ...song, Artists: [ 'A' ] })).toBe('A');
+        expect(getMusicLabel({ ...song, Album: 'First' })).toBe('First');
+    });
+
+    it('says nothing when there is nothing, or for another kind', () => {
+        expect(getMusicLabel({ ...song, ArtistItems: [] })).toBeUndefined();
+        expect(getMusicLabel({ Type: BaseItemKind.Video, Album: 'First' })).toBeUndefined();
     });
 });

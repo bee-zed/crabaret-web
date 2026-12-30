@@ -121,6 +121,13 @@ export const getEndsAt = (item: BaseItemDto) => {
     return globalize.translate('EndsAtValue', datetime.getDisplayTime(end));
 };
 
+/** "Artist, Guest · Album" for a music video, as far as the server knows them. */
+export const getMusicLabel = (item: BaseItemDto) => {
+    if (item.Type !== BaseItemKind.MusicVideo) return undefined;
+    const artists = item.ArtistItems?.map(artist => artist.Name).filter(Boolean) ?? item.Artists;
+    return [ artists?.join(', '), item.Album ].filter(Boolean).join(' · ') || undefined;
+};
+
 /** "S1 · E4" for an episode. */
 export const getEpisodeLabel = (item: BaseItemDto) => {
     if (item.Type !== BaseItemKind.Episode) return undefined;
