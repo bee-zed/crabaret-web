@@ -21,6 +21,9 @@ export interface ArtSource {
 /** One place an image may be: whose image, its tag and its type. */
 type ArtCandidate = [ itemId: string | null | undefined, tag: string | null | undefined, type: ImageType ];
 
+/** Items whose primary image is a wide one: an episode's still, the picture beside a video */
+const WIDE_PRIMARY: (string | undefined)[] = [ BaseItemKind.Episode, BaseItemKind.Video, BaseItemKind.MusicVideo ];
+
 /** Where each kind of image may be found, best first: the item's own, then its series or parent's. */
 const artCandidates = (item: BaseItemDto, kind: ArtKind): ArtCandidate[] => {
     switch (kind) {
@@ -34,15 +37,17 @@ const artCandidates = (item: BaseItemDto, kind: ArtKind): ArtCandidate[] => {
                 [ item.Id, item.ImageTags?.Logo, ImageType.Logo ],
                 [ item.ParentLogoItemId, item.ParentLogoImageTag, ImageType.Logo ]
             ];
-        case 'Thumb':
+        case 'Thumb': {
+            const still: ArtCandidate = [ item.Id, WIDE_PRIMARY.includes(item.Type) ? item.ImageTags?.Primary : undefined, ImageType.Primary ];
+            const parentThumb: ArtCandidate = [ item.ParentThumbItemId, item.ParentThumbImageTag, ImageType.Thumb ];
+            // A series' thumb stands for its episodes; a video's own picture says more than its folder's
             return [
                 [ item.Id, item.ImageTags?.Thumb, ImageType.Thumb ],
-                [ item.ParentThumbItemId, item.ParentThumbImageTag, ImageType.Thumb ],
-                // An episode's still is its primary image, already landscape
-                [ item.Id, item.Type === BaseItemKind.Episode ? item.ImageTags?.Primary : undefined, ImageType.Primary ],
+                ...(item.Type === BaseItemKind.Episode ? [ parentThumb, still ] : [ still, parentThumb ]),
                 [ item.Id, item.BackdropImageTags?.[0], ImageType.Backdrop ],
                 [ item.ParentBackdropItemId, item.ParentBackdropImageTags?.[0], ImageType.Backdrop ]
             ];
+        }
         default:
             return [
                 [ item.Id, item.ImageTags?.Primary, ImageType.Primary ],
