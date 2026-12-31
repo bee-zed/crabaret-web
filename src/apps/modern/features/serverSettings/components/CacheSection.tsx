@@ -57,7 +57,7 @@ const CacheForm: FC<{ values: ServerValues }> = ({ values }) => {
     return (
         // Without the browser's own check, so that the server's answer is shown
         <form noValidate onSubmit={onSubmit}>
-            <Stack spacing={2} sx={{ alignItems: 'flex-start' }}>
+            <Stack useFlexGap spacing={2} sx={{ alignItems: 'flex-start' }}>
                 {field('CacheSize', 'CacheSizeHelp', size, onSizeChange, 0, 2000)}
                 {field('CacheDays', 'CacheDaysHelp', days, onDaysChange, 1, 3650)}
                 {field('CacheSpare', 'CacheSpareHelp', spare, onSpareChange, 0, 2000)}
@@ -87,7 +87,7 @@ const Film: FC<FilmProps> = ({ film: { id, name, quality, size, watched, isKept 
         globalize.translate('CacheWatched', new Date(watched).toLocaleDateString(globalize.getCurrentDateTimeLocale()));
 
     return (
-        <ListItem disableGutters sx={{ flexWrap: 'wrap', columnGap: 2 }}>
+        <ListItem sx={{ flexWrap: 'wrap', columnGap: 2 }}>
             <ListItemText
                 primary={title}
                 secondary={[ quality && translate(quality), size, when ].filter(Boolean).join(' · ')}
@@ -143,7 +143,7 @@ const CacheSection: FC<{ values: ServerValues }> = ({ values }) => {
     const title = globalize.translate('CacheTitle');
 
     return (
-        <Stack component='section' spacing={2} sx={{ alignItems: 'stretch' }}>
+        <Stack component='section' useFlexGap spacing={2} sx={{ alignItems: 'stretch' }}>
             <Typography variant='h2'>{title}</Typography>
             <Typography>{globalize.translate('CacheHelp')}</Typography>
             <Typography>{globalize.translate('CacheEmptiesItself')}</Typography>
