@@ -163,8 +163,8 @@ export const useServerFolders = (path: string, isEnabled: boolean) => {
 /** The converter add-on: an FFmpeg that converts a film's sound */
 export interface ConverterStatus {
     State: 'unavailable' | 'absent' | 'downloading' | 'testing' | 'ready' | 'failed'
-    /** Already on the computer, or added from here */
-    Source: 'system' | 'added' | null
+    /** Already on the computer, brought by the server's package, or added from here */
+    Source: 'system' | 'included' | 'added' | null
     Version: string | null
     DownloadBytes: number | null
     InstalledBytes: number | null

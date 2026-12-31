@@ -58,6 +58,8 @@ const withoutStop = (why: string | null) => (why?.endsWith('.') ? why.slice(0, -
 
 /** Which of the texts for a working converter is true. A downloaded one that is not in use is said to be there. */
 function readyText({ Source, Added, Configured }: ConverterStatus) {
+    /* It goes before a downloaded one, so one that is left over is never used */
+    if (Source === 'included') return Added ? 'ConverterReadyIncludedKept' : 'ConverterReadyIncluded';
     if (Source !== 'system') return 'ConverterReadyAdded';
     if (!Added) return 'ConverterReadySystem';
     return Configured ? 'ConverterReadyConfigured' : 'ConverterReadyKept';
@@ -70,9 +72,12 @@ function ready(status: ConverterStatus): StateView {
     /* One downloaded here goes before the computer's own, but not before the one the config file names */
     const install: ConverterButton[] = isSystem && !Configured && CanInstall ? [ { action: 'install' } ] : [];
 
+    /* With the included one there is something to remove only if an earlier version downloaded its own */
+    const removing = Source === 'included' && !Added ? [] : [ remove(status) ];
+
     return {
         ...view(Version ? key : `${key}NoVersion`, Version ? [ Version ] : [],
-            ...install, { action: 'test' }, remove(status)),
+            ...install, { action: 'test' }, ...removing),
         note: isSystem && !Added ? 'ConverterNotOurs' : undefined,
         aside: withoutStop(Why)
     };

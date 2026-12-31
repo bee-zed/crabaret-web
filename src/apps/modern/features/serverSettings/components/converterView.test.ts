@@ -65,6 +65,19 @@ describe('getConverterView', () => {
         expect(show({ State: 'ready', Source: 'added' })[0]).toBe('Installed and working.');
     });
 
+    it('says that the included one is used, with nothing to install', () => {
+        const included: Partial<ConverterStatus> = { State: 'ready', Source: 'included', Version: '8.1.4', CanInstall: false };
+
+        expect(show(included)).toEqual([ 'Included with Crabaret. Working, version 8.1.4.', 'test' ]);
+        expect(show({ ...included, Version: null })).toEqual([ 'Included with Crabaret and working.', 'test' ]);
+        expect(show({ ...included, Added: true })).toEqual([
+            'Included with Crabaret. Working, version 8.1.4. The downloaded one is kept but not used.',
+            'test remove'
+        ]);
+        expect(show({ ...included, Added: true, Version: null })[0])
+            .toBe('Included with Crabaret and working. The downloaded one is kept but not used.');
+    });
+
     it('says why it did not work, and offers what may help', () => {
         expect(show({ State: 'failed', Why: 'the download broke off' }))
             .toEqual([ 'It did not work: the download broke off.', 'install test remove-' ]);
