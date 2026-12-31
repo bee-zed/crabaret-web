@@ -125,7 +125,7 @@ const Film: FC<FilmProps> = ({ film: { id, name, quality, size, watched, isKept 
 /** The cache of converted films: how full it is, its limits, what is in it, and emptying it. */
 const CacheSection: FC<{ values: ServerValues }> = ({ values }) => {
     const { data: report, error: loadError } = useCache();
-    const { mutate, error: actionError, isPending } = useCacheAction();
+    const { mutate, error: actionError, isPending, variables } = useCacheAction();
     const [ isAsking, setIsAsking ] = useState(false);
     const [ isShowingAll, setIsShowingAll ] = useState(false);
 
@@ -143,6 +143,9 @@ const CacheSection: FC<{ values: ServerValues }> = ({ values }) => {
     const { filler, usage, percent, free, films, canEmpty } = getCacheView(report, values.convertLive);
     const listed = isShowingAll ? films : films.slice(0, LISTED_AT_FIRST);
     const title = globalize.translate('CacheTitle');
+    // Shown near what was pressed: the list may be long
+    const failure = actionError && <Alert severity='error'>{getErrorText(actionError)}</Alert>;
+    const isEmptying = variables?.type === 'empty';
 
     return (
         <Stack component='section' useFlexGap spacing={2} sx={{ alignItems: 'stretch' }}>
@@ -154,6 +157,7 @@ const CacheSection: FC<{ values: ServerValues }> = ({ values }) => {
             {percent !== null && <LinearProgress variant='determinate' value={percent} aria-label={title} />}
             <CacheForm values={values} />
             <Typography variant='h3'>{globalize.translate('CacheFilms')}</Typography>
+            {!isEmptying && failure}
             {films.length ? (
                 <>
                     <Typography variant='body2' color='text.secondary'>{globalize.translate('CacheKeepHelp')}</Typography>
@@ -165,7 +169,7 @@ const CacheSection: FC<{ values: ServerValues }> = ({ values }) => {
             {listed.length < films.length && (
                 <Button variant='text' onClick={onShowAll} sx={{ alignSelf: 'flex-start' }}>{globalize.translate('CacheShowAll')}</Button>
             )}
-            {!!actionError && <Alert severity='error'>{getErrorText(actionError)}</Alert>}
+            {isEmptying && failure}
             <Button color='error' variant='outlined' disabled={!canEmpty || isPending} onClick={onAsk} sx={{ alignSelf: 'flex-start' }}>
                 {globalize.translate('CacheEmpty')}
             </Button>
