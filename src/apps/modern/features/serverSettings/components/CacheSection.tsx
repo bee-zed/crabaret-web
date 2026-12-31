@@ -112,6 +112,8 @@ const Film: FC<FilmProps> = ({ film: { id, name, quality, size, watched, isKept 
                     disabled={isBusy}
                     aria-label={globalize.translate('CacheRemoveName', title)}
                     onClick={onRemove}
+                    // As on the page of users: the plain red is hard to read on dark
+                    sx={{ color: 'error.light' }}
                 >
                     {globalize.translate('Remove')}
                 </Button>
