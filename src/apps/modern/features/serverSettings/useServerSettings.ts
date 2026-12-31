@@ -32,6 +32,11 @@ export interface ServerValues {
     prepare: boolean
     prepareGb: number
     convertLive: boolean
+    /** The cache of converted films: the most it may take, how long it keeps a film that nobody
+     * watches, and the free space it leaves. Missing on servers from before it. */
+    cacheGb?: number
+    cacheDays?: number
+    cacheSpareGb?: number
     /** Missing on servers from before it existed */
     openSignUp?: boolean
     /** New accounts wait for an administrator */
@@ -233,6 +238,90 @@ export const useConverterAction = () => {
         onSettled: () => Promise.all([ CONVERTER_KEY, QUERY_KEY ].map(key => (
             queryClient.invalidateQueries({ queryKey: [ key ] })
         )))
+    });
+};
+
+/** One film in one quality, as the server's cache holds it */
+export interface CachedGroup {
+    Id: string
+    Kind: string
+    /** The item's id */
+    Owner: string
+    /** Null when the item is no longer in the library */
+    Name: string | null
+    Width: number | null
+    Height: number | null
+    /** Picture bits a second */
+    BitRate: number | null
+    HasSound: boolean | null
+    Bytes: number
+    /** Stored pieces */
+    Pieces: number
+    /** Unix seconds */
+    LastUsed: number
+    Pinned: boolean
+    /** Somebody watches it */
+    Open: boolean
+}
+
+export interface CacheReport {
+    Limits: { TotalBytes: number, Days: number, SpareBytes: number }
+    Bytes: number
+    FreeBytes: number
+    Kinds: { Kind: string, Bytes: number, LimitBytes: number }[]
+    /** The most recently used first */
+    Groups: CachedGroup[]
+    /** What fills the cache on this server: the phone's converting, or nothing */
+    FilledBy: 'phone' | null
+}
+
+export type CacheAction =
+    { type: 'keep', id: string, isKept: boolean } |
+    { type: 'remove', id: string } |
+    { type: 'empty' };
+
+/* Below the settings' key, so that saving a setting also asks for the cache again: a lower limit
+ * makes room at once */
+const CACHE_KEY = [ QUERY_KEY, 'Cache' ];
+
+/** Null on servers from before the cache. Only for administrators. */
+export const useCache = () => {
+    const { api } = useApi();
+
+    return useQuery({
+        queryKey: CACHE_KEY,
+        queryFn: async () => {
+            try {
+                return await call<CacheReport>(api!, 'GET', '/Crabaret/Cache');
+            } catch (e) {
+                if (isAxiosError(e) && e.response?.status === 404) return null;
+                throw e;
+            }
+        },
+        enabled: !!api,
+        retry: false,
+        // Films are added without the app: ask every time
+        staleTime: 0,
+        // Followed only while somebody watches
+        refetchInterval: ({ state: { data } }) => (data?.Groups.some(group => group.Open) ? 10_000 : false)
+    });
+};
+
+const cacheCall = (action: CacheAction): [ Method, string ] => {
+    switch (action.type) {
+        case 'keep': return [ action.isKept ? 'POST' : 'DELETE', `/Crabaret/Cache/Pin/${action.id}` ];
+        case 'remove': return [ 'DELETE', `/Crabaret/Cache?group=${action.id}` ];
+        case 'empty': return [ 'DELETE', '/Crabaret/Cache' ];
+    }
+};
+
+export const useCacheAction = () => {
+    const { api } = useApi();
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: (action: CacheAction) => call(api!, ...cacheCall(action)),
+        onSettled: () => queryClient.invalidateQueries({ queryKey: CACHE_KEY })
     });
 };
 
