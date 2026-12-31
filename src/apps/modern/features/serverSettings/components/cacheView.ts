@@ -48,7 +48,8 @@ function quality({ Width, Height, BitRate, HasSound }: CachedGroup) {
     if (Width == null || Height == null || BitRate == null) return null;
 
     const rate = Number((BitRate / 1e6).toFixed(1));
-    return text(HasSound ? 'CacheQuality' : 'CacheQualitySilent', Width, Height, rate);
+    // As text, or 1280 would be written with a thousands separator
+    return text(HasSound ? 'CacheQuality' : 'CacheQualitySilent', String(Width), String(Height), rate);
 }
 
 const film = (group: CachedGroup): CachedFilm => ({
