@@ -2047,7 +2047,7 @@
     "CacheEmptiesItself": "It empties itself: a film that nobody watches is removed after the number of days set below. When the cache is full, the films watched longest ago are removed first, but never one that somebody is watching.",
     "CacheFilledPhone": "On this server, the films that the phone converts go into it.",
     "CacheFilledPhoneOff": "On this server, the films that the phone converts go into it. Convert while watching is switched off, so nothing new is added.",
-    "CacheFilledNothing": "Nothing fills it yet on this kind of server, because only the sound of films is converted here. That comes with a later version.",
+    "CacheFilledNothing": "Nothing fills it yet on this kind of server, because it converts at most the sound of films, not the picture. A later version will fill it here too.",
     "CacheUsed": "{0} of {1} used, {2} films.",
     "CacheUsedOne": "{0} of {1} used, 1 film.",
     "CacheOff": "The cache is turned off.",
