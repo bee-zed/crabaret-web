@@ -53,7 +53,6 @@ const PreparedContent: FC<{ settings: ServerSettings }> = ({ settings: { values,
     return (
         <Stack useFlexGap spacing={3} sx={{ alignItems: 'stretch' }}>
             <ConverterSection isOnPhone={canPrepare} />
-            <CacheSection values={values} />
             <SwitchField
                 label={globalize.translate('ConvertLiveSwitch')}
                 help={globalize.translate(canPrepare ? 'ConvertLiveSwitchHelp' : 'ConvertLiveSoundHelp')}
@@ -61,6 +60,7 @@ const PreparedContent: FC<{ settings: ServerSettings }> = ({ settings: { values,
                 isDisabled={save.isPending || !(canPrepare || canConvertLive)}
                 onChange={onLiveSwitch}
             />
+            <CacheSection values={values} />
             {!canPrepare && <Alert severity='info'>{globalize.translate('PreparedPhoneOnly')}</Alert>}
             <SwitchField
                 label={globalize.translate('PreparedSwitch')}
