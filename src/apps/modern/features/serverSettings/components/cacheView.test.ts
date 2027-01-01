@@ -120,6 +120,9 @@ describe('getCacheView', () => {
 
         expect(getCacheView(report([]), true).filler).toBe('CacheFilledPhone');
         expect(getCacheView(report([]), false).filler).toBe('CacheFilledPhoneOff');
+        const ffmpeg: CacheReport = { ...report([]), FilledBy: 'ffmpeg' };
+        expect(getCacheView(ffmpeg, true).filler).toBe('CacheFilledFfmpeg');
+        expect(getCacheView(ffmpeg, false).filler).toBe('CacheFilledFfmpegOff');
         expect(getCacheView(nothing, true).filler).toBe('CacheFilledNothing');
     });
 });

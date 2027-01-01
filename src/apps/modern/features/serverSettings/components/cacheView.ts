@@ -62,8 +62,11 @@ const film = (group: CachedGroup): CachedFilm => ({
 });
 
 function filler({ FilledBy }: CacheReport, isConverting: boolean) {
-    if (FilledBy !== 'phone') return 'CacheFilledNothing';
-    return isConverting ? 'CacheFilledPhone' : 'CacheFilledPhoneOff';
+    switch (FilledBy) {
+        case 'phone': return isConverting ? 'CacheFilledPhone' : 'CacheFilledPhoneOff';
+        case 'ffmpeg': return isConverting ? 'CacheFilledFfmpeg' : 'CacheFilledFfmpegOff';
+        default: return 'CacheFilledNothing';
+    }
 }
 
 /**

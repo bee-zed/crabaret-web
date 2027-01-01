@@ -294,8 +294,8 @@ export interface CacheReport {
     Kinds: { Kind: string, Bytes: number, LimitBytes: number }[]
     /** The most recently used first */
     Groups: CachedGroup[]
-    /** What fills the cache on this server: the phone's converting, or nothing */
-    FilledBy: 'phone' | null
+    /** What fills the cache on this server: the phone's converting, an FFmpeg that converts pictures, or nothing */
+    FilledBy: 'phone' | 'ffmpeg' | null
 }
 
 export type CacheAction =
