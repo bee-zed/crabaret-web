@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import en from 'strings/en-us.json';
 
 import type { ConverterStatus } from '../useServerSettings';
-import { type ConverterView, getConverterView, getConvertingHelp, getSpeedLines, TRIED_AGAIN_AFTER } from './converterView';
+import { type ConverterView, getConverterView, getConvertingHelp, getSpeedLines } from './converterView';
 
 const STATUS: ConverterStatus = {
     State: 'absent',
@@ -182,7 +182,9 @@ describe('getConvertingHelp', () => {
 });
 
 describe('getSpeedLines', () => {
-    const measured = (Height: number, Speed: number, TooSlow = false) => ({ Height, Speed, Measured: 1_800_000_000, TooSlow });
+    const measured = (Height: number, Speed: number, TriedAgain: number | null = null) => (
+        { Height, Speed, Measured: 1_800_000_000, TooSlow: TriedAgain !== null, TriedAgain }
+    );
     const lines = (...Speeds: ReturnType<typeof measured>[]) => getSpeedLines({ ...STATUS, Pictures: true, Speeds });
 
     it('is nothing where no pictures are converted', () => {
@@ -200,12 +202,12 @@ describe('getSpeedLines', () => {
     });
 
     it('says when a size that was too slow is tried again', () => {
-        expect(lines(measured(720, 0.87, true))).toEqual([
-            { height: 720, speed: '0.87', note: 'ConverterTooSlow', retry: 1_800_000_000_000 + TRIED_AGAIN_AFTER }
+        expect(lines(measured(720, 0.87, 1_800_003_600))).toEqual([
+            { height: 720, speed: '0.87', note: 'ConverterTooSlow', retry: 1_800_003_600_000 }
         ]);
     });
 
     it('promises nothing smaller than the smallest size', () => {
-        expect(lines(measured(360, 0.5, true))).toEqual([ { height: 360, speed: '0.5', note: 'ConverterTooSlowSmallest' } ]);
+        expect(lines(measured(360, 0.5, 1_800_003_600))).toEqual([ { height: 360, speed: '0.5', note: 'ConverterTooSlowSmallest' } ]);
     });
 });

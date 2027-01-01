@@ -174,6 +174,8 @@ export interface ConverterSpeed {
     Measured: number
     /** A smaller size is given instead, where there is one */
     TooSlow: boolean
+    /** Unix seconds: when a size that is too slow is tried again. The wait grows with each slow measure in a row. */
+    TriedAgain: number | null
 }
 
 /** The converter add-on: an FFmpeg that converts films */

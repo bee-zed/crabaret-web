@@ -51,7 +51,9 @@ const speedNote = ({ note, retry }: SpeedLine) => {
     if (!note) return undefined;
     return retry === undefined ?
         globalize.translate(note) :
-        globalize.translate(note, new Date(retry).toLocaleDateString(globalize.getCurrentDateTimeLocale()));
+        globalize.translate(note, new Date(retry).toLocaleString(
+            globalize.getCurrentDateTimeLocale(), { dateStyle: 'medium', timeStyle: 'short' }
+        ));
 };
 
 interface SpeedsProps {

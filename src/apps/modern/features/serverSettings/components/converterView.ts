@@ -132,9 +132,8 @@ export function getConvertingHelp(status: ConverterStatus | null | undefined, is
     };
 }
 
-/* As the server has them: below this speed a size is too slow, for this long */
+/* As the server has it: below this speed a size is too slow */
 const TOO_SLOW_BELOW = 1.1;
-export const TRIED_AGAIN_AFTER = 7 * 24 * 60 * 60 * 1000;
 /** The smallest size is given also when it is too slow */
 const SMALLEST = 360;
 
@@ -152,14 +151,14 @@ export interface SpeedLine {
 export function getSpeedLines({ Pictures, Speeds }: ConverterStatus): SpeedLine[] | null {
     if (!Pictures) return null;
 
-    return (Speeds ?? []).map(({ Height, Speed, Measured, TooSlow }) => {
+    return (Speeds ?? []).map(({ Height, Speed, TooSlow, TriedAgain }) => {
         // Rounded to one place, a speed just below the limit would read as enough
         const speed = String(Number(Speed.toFixed(Speed < TOO_SLOW_BELOW ? 2 : 1)));
         const line = { height: Height, speed };
 
         if (!TooSlow) return line;
         if (Height <= SMALLEST) return { ...line, note: 'ConverterTooSlowSmallest' };
-        return { ...line, note: 'ConverterTooSlow', retry: Measured * 1000 + TRIED_AGAIN_AFTER };
+        return { ...line, note: 'ConverterTooSlow', retry: TriedAgain === null ? undefined : TriedAgain * 1000 };
     });
 }
 
