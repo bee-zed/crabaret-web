@@ -165,12 +165,16 @@ export const useServerFolders = (path: string, isEnabled: boolean) => {
     });
 };
 
-/** The converter add-on: an FFmpeg that converts a film's sound */
+/** The converter add-on: an FFmpeg that converts films */
 export interface ConverterStatus {
     State: 'unavailable' | 'absent' | 'downloading' | 'testing' | 'ready' | 'failed'
     /** Already on the computer, brought by the server's package, or added from here */
     Source: 'system' | 'included' | 'added' | null
     Version: string | null
+    /** Whether that FFmpeg converts a film's picture too, and why not. Missing on servers that
+     * convert only the sound. */
+    Pictures?: boolean
+    PicturesWhy?: string | null
     DownloadBytes: number | null
     InstalledBytes: number | null
     /** While downloading: how many of the DownloadBytes are here */
@@ -196,11 +200,10 @@ const CONVERTER_CALLS: Record<ConverterAction, [ Method, string ]> = {
 };
 
 /** Null on servers from before the converter. Only for administrators. */
-export const useConverter = () => {
+export const useConverterStatus = () => {
     const { api } = useApi();
-    const queryClient = useQueryClient();
 
-    const query = useQuery({
+    return useQuery({
         queryKey: [ CONVERTER_KEY ],
         queryFn: async () => {
             try {
@@ -219,6 +222,12 @@ export const useConverter = () => {
             data?.State === 'downloading' || data?.State === 'testing' ? 1000 : false
         )
     });
+};
+
+/** As useConverterStatus, and asks for the settings again when the converter changes */
+export const useConverter = () => {
+    const queryClient = useQueryClient();
+    const query = useConverterStatus();
 
     // What can be converted, as the settings say it, changes with the converter
     const state = query.data?.State;

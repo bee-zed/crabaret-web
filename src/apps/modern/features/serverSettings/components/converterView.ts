@@ -94,6 +94,44 @@ function failed(status: ConverterStatus): StateView {
     };
 }
 
+/** What converting does on this server. Texts are keys of the translations. */
+export interface ConvertingHelp {
+    /** Above the converter's state */
+    section: string
+    /** Under the switch for converting while watching */
+    switchHelp: string
+    /** Why the FFmpeg in use does not convert pictures */
+    why?: { key: string, values: string[] }
+}
+
+/** The server's reasons that can be said in everyday words */
+const NO_PICTURES: Record<string, string> = {
+    'it has no x264 encoder (libx264)': 'ConverterNoPicturesX264',
+    'it has no scaler (the scale filter)': 'ConverterNoPicturesScale'
+};
+
+function noPictures(why: string) {
+    const key = NO_PICTURES[why];
+    return key ? { key, values: [] } : { key: 'ConverterNoPictures', values: [ withoutStop(why)! ] };
+}
+
+/**
+ * @param status - what the server says of its converter; nothing on a server without one
+ * @param isOnPhone - whether the server runs on a phone, which converts by itself
+ */
+export function getConvertingHelp(status: ConverterStatus | null | undefined, isOnPhone: boolean): ConvertingHelp {
+    if (isOnPhone) return { section: 'ConverterHelpPhone', switchHelp: 'ConvertLiveSwitchHelp' };
+    if (status?.Pictures) return { section: 'ConverterHelpPictures', switchHelp: 'ConvertLivePictureHelp' };
+    // No FFmpeg at all: what it will be able to do is not known yet
+    if (status && !status.Source) return { section: 'ConverterHelpNone', switchHelp: 'ConvertLiveNoConverterHelp' };
+
+    return {
+        section: 'ConverterHelp',
+        switchHelp: 'ConvertLiveSoundHelp',
+        why: status?.PicturesWhy ? noPictures(status.PicturesWhy) : undefined
+    };
+}
+
 /**
  * @param status - what the server says of its converter
  * @param isOnPhone - whether the server runs on a phone, which converts by itself

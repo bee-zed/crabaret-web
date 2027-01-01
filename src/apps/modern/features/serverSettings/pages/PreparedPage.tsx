@@ -14,9 +14,12 @@ import globalize from 'lib/globalize';
 
 import CacheSection from '../components/CacheSection';
 import ConverterSection from '../components/ConverterSection';
+import { getConvertingHelp } from '../components/converterView';
 import SettingsPage from '../components/SettingsPage';
 import SwitchField from '../components/SwitchField';
-import { formatBytes, getErrorText, type ServerSettings, useDeletePrepared, useSaveServerSettings } from '../useServerSettings';
+import {
+    formatBytes, getErrorText, type ServerSettings, useConverterStatus, useDeletePrepared, useSaveServerSettings
+} from '../useServerSettings';
 
 const Progress: FC<{ converting: NonNullable<ServerSettings['converting']> }> = ({ converting: { name, percent, why } }) => {
     if (why) return <Alert severity='info'>{globalize.translate('PreparedPaused', why)}</Alert>;
@@ -32,6 +35,7 @@ const Progress: FC<{ converting: NonNullable<ServerSettings['converting']> }> = 
 const PreparedContent: FC<{ settings: ServerSettings }> = ({ settings: { values, prepared, converting, canPrepare, canConvertLive } }) => {
     const save = useSaveServerSettings();
     const clear = useDeletePrepared();
+    const { data: converter } = useConverterStatus();
     const [ space, setSpace ] = useState(String(values.prepareGb));
     const [ isConfirmOpen, setIsConfirmOpen ] = useState(false);
 
@@ -55,7 +59,7 @@ const PreparedContent: FC<{ settings: ServerSettings }> = ({ settings: { values,
             <ConverterSection isOnPhone={canPrepare} />
             <SwitchField
                 label={globalize.translate('ConvertLiveSwitch')}
-                help={globalize.translate(canPrepare ? 'ConvertLiveSwitchHelp' : 'ConvertLiveSoundHelp')}
+                help={globalize.translate(getConvertingHelp(converter, canPrepare).switchHelp)}
                 isChecked={values.convertLive}
                 isDisabled={save.isPending || !(canPrepare || canConvertLive)}
                 onChange={onLiveSwitch}

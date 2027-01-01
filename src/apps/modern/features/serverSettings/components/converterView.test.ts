@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import en from 'strings/en-us.json';
 
 import type { ConverterStatus } from '../useServerSettings';
-import { type ConverterView, getConverterView } from './converterView';
+import { type ConverterView, getConverterView, getConvertingHelp } from './converterView';
 
 const STATUS: ConverterStatus = {
     State: 'absent',
@@ -137,5 +137,46 @@ describe('getConverterView', () => {
     it('is not needed on a phone', () => {
         expect(show({ State: 'unavailable', CanInstall: false }, true))
             .toEqual([ 'Not needed. The phone already converts films itself.', 'install- remove-' ]);
+    });
+});
+
+describe('getConvertingHelp', () => {
+    const words = (key: string) => (en as Record<string, string>)[key];
+
+    /** What the section and the switch say, then why pictures are not converted */
+    function help(status: Partial<ConverterStatus> | null, isOnPhone = false) {
+        const { section, switchHelp, why } = getConvertingHelp(status && { ...STATUS, ...status }, isOnPhone);
+        for (const key of [ section, switchHelp, ...(why ? [ why.key ] : []) ]) expect(words(key)).toBeDefined();
+
+        return [ section, switchHelp, ...(why ? [ words(why.key).replace('{0}', why.values[0]) ] : []) ];
+    }
+
+    const ready: Partial<ConverterStatus> = { State: 'ready', Source: 'system' };
+    const sound = [ 'ConverterHelp', 'ConvertLiveSoundHelp' ];
+
+    it('speaks of the phone on a server that the app runs', () => {
+        expect(help({ State: 'unavailable', Pictures: false }, true)).toEqual([ 'ConverterHelpPhone', 'ConvertLiveSwitchHelp' ]);
+    });
+
+    it('says that pictures are converted where FFmpeg can', () => {
+        expect(help({ ...ready, Pictures: true, PicturesWhy: null })).toEqual([ 'ConverterHelpPictures', 'ConvertLivePictureHelp' ]);
+    });
+
+    it('says why only the sound is converted', () => {
+        expect(help({ ...ready, Pictures: false, PicturesWhy: 'it has no x264 encoder (libx264)' }))
+            .toEqual([ ...sound, 'This FFmpeg cannot convert pictures: it has no x264, the part that writes H.264 video.' ]);
+        expect(help({ ...ready, Pictures: false, PicturesWhy: 'it has no scaler (the scale filter)' })[2])
+            .toBe('This FFmpeg cannot convert pictures: it cannot change the size of a picture.');
+        expect(help({ ...ready, Pictures: false, PicturesWhy: 'its test conversion of a picture did not work: no memory.' })[2])
+            .toBe('This FFmpeg cannot convert pictures. The server says: its test conversion of a picture did not work: no memory.');
+    });
+
+    it('promises nothing where there is no FFmpeg', () => {
+        expect(help({ Pictures: false, PicturesWhy: null })).toEqual([ 'ConverterHelpNone', 'ConvertLiveNoConverterHelp' ]);
+    });
+
+    it('speaks of sound on a server from before pictures', () => {
+        expect(help(ready)).toEqual(sound);
+        expect(help(null)).toEqual(sound);
     });
 });

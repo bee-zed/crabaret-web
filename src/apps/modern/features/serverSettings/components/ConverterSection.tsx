@@ -12,7 +12,7 @@ import ConfirmDialog from 'components/ConfirmDialog';
 import globalize from 'lib/globalize';
 
 import { type ConverterAction, getErrorText, useConverter, useConverterAction } from '../useServerSettings';
-import { type ConverterButton, getConverterView } from './converterView';
+import { type ConverterButton, getConverterView, getConvertingHelp } from './converterView';
 
 const LABELS = {
     install: 'ConverterInstall',
@@ -43,7 +43,7 @@ const ActionButton: FC<ActionButtonProps> = ({ action, disabled, busy, onPress }
     );
 };
 
-/** The converter add-on: whether the server can convert a film's sound, and getting or removing what it needs. */
+/** The converter add-on: what the server can convert with it, and getting or removing what it needs. */
 const ConverterSection: FC<{ isOnPhone: boolean }> = ({ isOnPhone }) => {
     const { data: status, error: loadError } = useConverter();
     const { mutate, error: actionError, isPending, variables } = useConverterAction();
@@ -66,15 +66,17 @@ const ConverterSection: FC<{ isOnPhone: boolean }> = ({ isOnPhone }) => {
     const { text, values, buttons, progress, note, isFailure, aside, about, removal } = getConverterView(status, isOnPhone);
     const message = globalize.translate(text, ...values);
     const title = globalize.translate('ConverterTitle');
+    const { section: help, why } = getConvertingHelp(status, isOnPhone);
 
     return (
         <Stack component='section' spacing={2} sx={{ alignItems: 'stretch' }}>
             <Typography variant='h2'>{title}</Typography>
-            <Typography>{globalize.translate('ConverterHelp')}</Typography>
+            <Typography>{globalize.translate(help)}</Typography>
             {isFailure ?
                 // The server's reason may name a long file
                 <Alert severity='warning' sx={{ overflowWrap: 'anywhere' }}>{message}</Alert> :
                 <Typography role='status'>{message}</Typography>}
+            {why && <Typography sx={{ overflowWrap: 'anywhere' }}>{globalize.translate(why.key, ...why.values)}</Typography>}
             {aside && (
                 <Typography variant='body2' color='text.secondary' sx={{ overflowWrap: 'anywhere' }}>{globalize.translate('ConverterAside', aside)}</Typography>
             )}
