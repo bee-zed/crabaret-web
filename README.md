@@ -1,6 +1,6 @@
 # Crabaret web app
 
-The web app of Crabaret, a media server for phones you no longer use.
+The web app of Crabaret, a media server for computers, containers and Android phones.
 
 This is a changed version of [Jellyfin Web](https://github.com/jellyfin/jellyfin-web), made by the Jellyfin contributors (see `CONTRIBUTORS.md`) and licensed under the GNU GPL version 2. Crabaret is a separate project, not made or endorsed by the Jellyfin team. The names of packages, files and addresses that apps made for Jellyfin rely on are unchanged.
 
