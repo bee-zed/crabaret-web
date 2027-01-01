@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import en from 'strings/en-us.json';
 
 import type { ConverterStatus } from '../useServerSettings';
-import { type ConverterView, getConverterView, getConvertingHelp } from './converterView';
+import { type ConverterView, getConverterView, getConvertingHelp, getSpeedLines, TRIED_AGAIN_AFTER } from './converterView';
 
 const STATUS: ConverterStatus = {
     State: 'absent',
@@ -178,5 +178,34 @@ describe('getConvertingHelp', () => {
     it('speaks of sound on a server from before pictures', () => {
         expect(help(ready)).toEqual(sound);
         expect(help(null)).toEqual(sound);
+    });
+});
+
+describe('getSpeedLines', () => {
+    const measured = (Height: number, Speed: number, TooSlow = false) => ({ Height, Speed, Measured: 1_800_000_000, TooSlow });
+    const lines = (...Speeds: ReturnType<typeof measured>[]) => getSpeedLines({ ...STATUS, Pictures: true, Speeds });
+
+    it('is nothing where no pictures are converted', () => {
+        expect(getSpeedLines(STATUS)).toBeNull();
+        expect(getSpeedLines({ ...STATUS, Pictures: false, Speeds: [] })).toBeNull();
+    });
+
+    it('is empty before anything was measured', () => {
+        expect(lines()).toEqual([]);
+    });
+
+    it('rounds to one place, and to two where that would read as fast enough', () => {
+        expect(lines(measured(480, 1.64), measured(720, 3), measured(360, 1.08)))
+            .toEqual([ { height: 480, speed: '1.6' }, { height: 720, speed: '3' }, { height: 360, speed: '1.08' } ]);
+    });
+
+    it('says when a size that was too slow is tried again', () => {
+        expect(lines(measured(720, 0.87, true))).toEqual([
+            { height: 720, speed: '0.87', note: 'ConverterTooSlow', retry: 1_800_000_000_000 + TRIED_AGAIN_AFTER }
+        ]);
+    });
+
+    it('promises nothing smaller than the smallest size', () => {
+        expect(lines(measured(360, 0.5, true))).toEqual([ { height: 360, speed: '0.5', note: 'ConverterTooSlowSmallest' } ]);
     });
 });

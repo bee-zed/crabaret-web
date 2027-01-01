@@ -132,6 +132,37 @@ export function getConvertingHelp(status: ConverterStatus | null | undefined, is
     };
 }
 
+/* As the server has them: below this speed a size is too slow, for this long */
+const TOO_SLOW_BELOW = 1.1;
+export const TRIED_AGAIN_AFTER = 7 * 24 * 60 * 60 * 1000;
+/** The smallest size is given also when it is too slow */
+const SMALLEST = 360;
+
+export interface SpeedLine {
+    height: number
+    /** As text, to be put into a sentence */
+    speed: string
+    /** What follows from a size that is too slow */
+    note?: string
+    /** When a smaller size stops being given instead, in milliseconds */
+    retry?: number
+}
+
+/** What was measured; null where the server converts no pictures. An empty list: nothing measured yet. */
+export function getSpeedLines({ Pictures, Speeds }: ConverterStatus): SpeedLine[] | null {
+    if (!Pictures) return null;
+
+    return (Speeds ?? []).map(({ Height, Speed, Measured, TooSlow }) => {
+        // Rounded to one place, a speed just below the limit would read as enough
+        const speed = String(Number(Speed.toFixed(Speed < TOO_SLOW_BELOW ? 2 : 1)));
+        const line = { height: Height, speed };
+
+        if (!TooSlow) return line;
+        if (Height <= SMALLEST) return { ...line, note: 'ConverterTooSlowSmallest' };
+        return { ...line, note: 'ConverterTooSlow', retry: Measured * 1000 + TRIED_AGAIN_AFTER };
+    });
+}
+
 /**
  * @param status - what the server says of its converter
  * @param isOnPhone - whether the server runs on a phone, which converts by itself

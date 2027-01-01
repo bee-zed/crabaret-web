@@ -4,6 +4,9 @@ import Divider from '@mui/material/Divider';
 import FormHelperText from '@mui/material/FormHelperText';
 import LinearProgress from '@mui/material/LinearProgress';
 import Link from '@mui/material/Link';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import ListItemText from '@mui/material/ListItemText';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import React, { type FC, useCallback, useState } from 'react';
@@ -12,12 +15,13 @@ import ConfirmDialog from 'components/ConfirmDialog';
 import globalize from 'lib/globalize';
 
 import { type ConverterAction, getErrorText, useConverter, useConverterAction } from '../useServerSettings';
-import { type ConverterButton, getConverterView, getConvertingHelp } from './converterView';
+import { type ConverterButton, getConverterView, getConvertingHelp, getSpeedLines, type SpeedLine } from './converterView';
 
 const LABELS = {
     install: 'ConverterInstall',
     test: 'ConverterTest',
-    remove: 'Remove'
+    remove: 'Remove',
+    forget: 'ConverterForget'
 };
 
 interface ActionButtonProps extends ConverterButton {
@@ -40,6 +44,51 @@ const ActionButton: FC<ActionButtonProps> = ({ action, disabled, busy, onPress }
         >
             {globalize.translate(LABELS[action])}
         </Button>
+    );
+};
+
+const speedNote = ({ note, retry }: SpeedLine) => {
+    if (!note) return undefined;
+    return retry === undefined ?
+        globalize.translate(note) :
+        globalize.translate(note, new Date(retry).toLocaleDateString(globalize.getCurrentDateTimeLocale()));
+};
+
+interface SpeedsProps {
+    lines: SpeedLine[]
+    isBusy: boolean
+    failure: React.ReactNode
+    onForget: (action: ConverterAction) => void
+}
+
+/** How fast this server converts pictures, as far as it has measured */
+const Speeds: FC<SpeedsProps> = ({ lines, isBusy, failure, onForget }) => {
+    const onClick = useCallback(() => onForget('forget'), [ onForget ]);
+
+    return (
+        <>
+            <Typography variant='h3'>{globalize.translate('ConverterSpeeds')}</Typography>
+            {lines.length ? (
+                <>
+                    <List disablePadding>
+                        {lines.map(line => (
+                            <ListItem key={line.height} disableGutters>
+                                <ListItemText
+                                    // A height written as a number would get a thousands separator
+                                    primary={globalize.translate('ConverterSpeed', String(line.height), line.speed)}
+                                    secondary={speedNote(line)}
+                                />
+                            </ListItem>
+                        ))}
+                    </List>
+                    <Typography variant='body2' color='text.secondary'>{globalize.translate('ConverterForgetHelp')}</Typography>
+                    {failure}
+                    <Button variant='outlined' size='large' loading={isBusy} onClick={onClick} sx={{ alignSelf: 'flex-start' }}>
+                        {globalize.translate(LABELS.forget)}
+                    </Button>
+                </>
+            ) : <Typography>{globalize.translate('ConverterSpeedsNone')}</Typography>}
+        </>
     );
 };
 
@@ -67,6 +116,10 @@ const ConverterSection: FC<{ isOnPhone: boolean }> = ({ isOnPhone }) => {
     const message = globalize.translate(text, ...values);
     const title = globalize.translate('ConverterTitle');
     const { section: help, why } = getConvertingHelp(status, isOnPhone);
+    const speeds = getSpeedLines(status);
+    // A failure is shown near what was pressed
+    const isForgetting = variables === 'forget';
+    const failure = !!actionError && <Alert severity='error'>{getErrorText(actionError)}</Alert>;
 
     return (
         <Stack component='section' spacing={2} sx={{ alignItems: 'stretch' }}>
@@ -87,7 +140,7 @@ const ConverterSection: FC<{ isOnPhone: boolean }> = ({ isOnPhone }) => {
                     aria-label={title}
                 />
             )}
-            {!!actionError && <Alert severity='error'>{getErrorText(actionError)}</Alert>}
+            {!isForgetting && failure}
             <Stack direction='row' spacing={1.5} useFlexGap sx={{ flexWrap: 'wrap' }}>
                 {buttons.map(button => (
                     <ActionButton
@@ -106,6 +159,14 @@ const ConverterSection: FC<{ isOnPhone: boolean }> = ({ isOnPhone }) => {
                         {globalize.translate('ConverterSource')}
                     </Link>
                 </Typography>
+            )}
+            {speeds && (
+                <Speeds
+                    lines={speeds}
+                    isBusy={isPending && isForgetting}
+                    failure={isForgetting && failure}
+                    onForget={onPress}
+                />
             )}
             <ConfirmDialog
                 open={isAsking}

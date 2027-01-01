@@ -165,6 +165,17 @@ export const useServerFolders = (path: string, isEnabled: boolean) => {
     });
 };
 
+/** The last measure of one size */
+export interface ConverterSpeed {
+    Height: number
+    /** Seconds of film made for each second of work */
+    Speed: number
+    /** Unix seconds */
+    Measured: number
+    /** A smaller size is given instead, where there is one */
+    TooSlow: boolean
+}
+
 /** The converter add-on: an FFmpeg that converts films */
 export interface ConverterStatus {
     State: 'unavailable' | 'absent' | 'downloading' | 'testing' | 'ready' | 'failed'
@@ -175,6 +186,8 @@ export interface ConverterStatus {
      * convert only the sound. */
     Pictures?: boolean
     PicturesWhy?: string | null
+    /** How fast this server has converted pictures, by the size they got */
+    Speeds?: ConverterSpeed[]
     DownloadBytes: number | null
     InstalledBytes: number | null
     /** While downloading: how many of the DownloadBytes are here */
@@ -189,14 +202,15 @@ export interface ConverterStatus {
     About: string | null
 }
 
-export type ConverterAction = 'install' | 'test' | 'remove';
+export type ConverterAction = 'install' | 'test' | 'remove' | 'forget';
 
 const CONVERTER_KEY = 'Converter';
 
 const CONVERTER_CALLS: Record<ConverterAction, [ Method, string ]> = {
     install: [ 'POST', '/Crabaret/Converter/Install' ],
     test: [ 'POST', '/Crabaret/Converter/Test' ],
-    remove: [ 'DELETE', '/Crabaret/Converter' ]
+    remove: [ 'DELETE', '/Crabaret/Converter' ],
+    forget: [ 'DELETE', '/Crabaret/Converter/Speeds' ]
 };
 
 /** Null on servers from before the converter. Only for administrators. */
