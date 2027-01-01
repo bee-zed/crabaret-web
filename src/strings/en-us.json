@@ -2094,7 +2094,7 @@
     "CacheEmptyConfirm": "Empty",
     "PreparedSwitch": "Prepare films while charging",
     "PreparedSwitchHelp": "Makes a 720p version of films that some players or slow Wi-Fi cannot manage. Your own files stay as they are.",
-    "PreparedPhoneOnly": "Smaller copies of films can only be made when the server runs on a phone.",
+    "PreparedPhoneOnly": "Films can be prepared in advance only when the server runs on a phone.",
     "PreparedPaused": "{0}. It goes on from where it was.",
     "PreparedNow": "{0}: {1}% done",
     "PreparedFull": "There is no space for the next film. Allow more below, or free some space on the phone.",
