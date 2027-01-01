@@ -2056,7 +2056,7 @@
     "ConverterRemove": "Remove the converter?",
     "ConverterRemoveHelp": "The downloaded FFmpeg is removed from this server. Anyone still watching a film converted with it is stopped.",
     "ConverterRemoveAgain": "You can install it again.",
-    "ConverterSource": "FFmpeg is free software under the LGPL. Its source code and licence are on its download page.",
+    "ConverterSource": "The FFmpeg that this version of Crabaret brings is free software under the GPL, version 2 or later, because it contains x264. Its source code and licences are on its download page.",
     "CacheTitle": "Cache of converted films",
     "CacheHelp": "Pieces of films that were converted for a viewer are kept, so watching them again in the same quality needs no converting.",
     "CacheEmptiesItself": "It empties itself: a film that nobody watches is removed after the number of days set below. When the cache is full, the films watched longest ago are removed first, but never one that somebody is watching.",
