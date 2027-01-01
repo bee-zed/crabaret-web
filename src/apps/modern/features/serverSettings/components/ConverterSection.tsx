@@ -72,7 +72,7 @@ const Speeds: FC<SpeedsProps> = ({ lines, isBusy, failure, onForget }) => {
                 <>
                     <List disablePadding>
                         {lines.map(line => (
-                            <ListItem key={line.height} disableGutters>
+                            <ListItem key={line.height}>
                                 <ListItemText
                                     // A height written as a number would get a thousands separator
                                     primary={globalize.translate('ConverterSpeed', String(line.height), line.speed)}
